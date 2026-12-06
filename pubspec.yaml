@@ -1,7 +1,7 @@
 name: zitate_app
 description: "Quotidian: jeden Tag ein belegtes Zitat mit Quelle und Erklärung."
 publish_to: 'none'
-version: 1.0.0+10
+version: 1.1.0+11
 
 environment:
   sdk: ^3.9.2
