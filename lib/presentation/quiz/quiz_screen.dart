@@ -161,10 +161,10 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
                   child: Text(
                     'QUIZ · FRAGE ${session.currentIndex + 1}/$total',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppColors.redOnRed,
-                      letterSpacing: 1.3,
+                      letterSpacing: 0.8,
                     ),
                   ),
                 ),
@@ -194,16 +194,19 @@ class _QuizScreenState extends ConsumerState<QuizScreen>
             'Wähle innerhalb von ${question.duration.inSeconds} Sekunden '
             'die richtige Autorin oder den richtigen Autor.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: AppColors.inkLight,
             ),
           ),
           const SizedBox(height: 12),
           QuestionCard(quote: question.quote, hint: question.hint),
           const SizedBox(height: 14),
-          ...question.options.asMap().entries.map((MapEntry<int, String> entry) {
+          ...question.options.asMap().entries.map((
+            MapEntry<int, String> entry,
+          ) {
             final index = entry.key;
-            final isCorrect = question.isAnswered && index == question.correctIndex;
+            final isCorrect =
+                question.isAnswered && index == question.correctIndex;
             final isSelectedWrong =
                 question.isAnswered &&
                 index == question.selectedIndex &&
@@ -332,7 +335,7 @@ class _ProgressBar extends StatelessWidget {
               Text(
                 'Fortschritt',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.inkLight,
                   letterSpacing: 0.8,
@@ -341,7 +344,7 @@ class _ProgressBar extends StatelessWidget {
               Text(
                 '${(progress * 100).round()}%',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
@@ -392,7 +395,7 @@ class _QuizStartScreen extends StatelessWidget {
                 Text(
                   'EINSTIEG',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.red,
                     letterSpacing: 1.1,
@@ -404,7 +407,7 @@ class _QuizStartScreen extends StatelessWidget {
                   'Sätzen erkennst. Die ersten Fragen geben dir einen Hinweis '
                   'auf die Epoche. Der Timer startet erst nach deinem Startklick.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                     height: 1.5,
                   ),
@@ -436,16 +439,13 @@ class _QuizStartScreen extends StatelessWidget {
                   'stammen. Es geht leicht los und wird Frage für Frage '
                   'kniffliger — erst nach dem Start läuft die Zeit.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                     height: 1.5,
                   ),
                 ),
                 const SizedBox(height: 16),
-                _QuizPrimaryButton(
-                  label: 'QUIZ STARTEN',
-                  onTap: onStart,
-                ),
+                _QuizPrimaryButton(label: 'QUIZ STARTEN', onTap: onStart),
               ],
             ),
           ),
@@ -480,7 +480,7 @@ class _QuizDailyLimitScreen extends StatelessWidget {
                 Text(
                   'TAGESLIMIT ERREICHT',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.red,
                     letterSpacing: 1.1,
@@ -500,7 +500,7 @@ class _QuizDailyLimitScreen extends StatelessWidget {
                   'Morgen wartet ein neues Quiz auf dich. Mit Zitate App Pro '
                   'spielst du ohne Tageslimit — so oft du willst.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                     height: 1.5,
                   ),
@@ -534,10 +534,10 @@ class _QuizKicker extends StatelessWidget {
       child: Text(
         label,
         style: GoogleFonts.ibmPlexSans(
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: AppColors.redOnRed,
-          letterSpacing: 1.3,
+          letterSpacing: 0.8,
         ),
       ),
     );
@@ -571,7 +571,7 @@ class _QuizPrimaryButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: foreground,
                 letterSpacing: 1.2,

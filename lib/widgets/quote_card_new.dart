@@ -51,10 +51,10 @@ class QuoteCard extends ConsumerWidget {
                   child: Text(
                     '${quoteAuthorLabel(quote).toUpperCase()} · ${quote.year}',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: scheme.onPrimary,
-                      letterSpacing: 1.8,
+                      letterSpacing: 0.8,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -78,7 +78,7 @@ class QuoteCard extends ConsumerWidget {
                 Text(
                   quote.chapter,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 8,
+                    fontSize: 10,
                     color: scheme.onPrimary.withAlpha((0.7 * 255).round()),
                   ),
                 ),
@@ -172,7 +172,7 @@ class QuoteCard extends ConsumerWidget {
                             Text(
                               'Langes Zitat gekürzt – tippen für Volltext',
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: scheme.onSurface.withAlpha(
                                   (0.6 * 255).round(),
@@ -191,7 +191,7 @@ class QuoteCard extends ConsumerWidget {
                           Text(
                             '— ${quoteAuthorLabel(quote)}',
                             style: GoogleFonts.playfairDisplay(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: scheme.onSurface.withAlpha(
                                 (0.85 * 255).round(),
                               ),
@@ -220,7 +220,7 @@ class QuoteCard extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.ibmPlexSans(
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: scheme.primary,
                                       letterSpacing: 0.4,

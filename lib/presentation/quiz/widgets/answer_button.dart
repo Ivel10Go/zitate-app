@@ -57,7 +57,7 @@ class AnswerButton extends StatelessWidget {
             child: Text(
               optionLetter,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),

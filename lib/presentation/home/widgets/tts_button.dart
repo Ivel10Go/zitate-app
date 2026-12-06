@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../domain/providers/tts_provider.dart';
 
 class TtsButton extends ConsumerWidget {
@@ -21,12 +20,16 @@ class TtsButton extends ConsumerWidget {
     final ttsState = ref.watch(ttsStateProvider);
     final isPlaying = ttsState == contentId;
 
-    return GestureDetector(
-      onTap: () => ref.read(ttsStateProvider.notifier).toggle(contentId, text),
-      child: Icon(
+    final scheme = Theme.of(context).colorScheme;
+
+    return IconButton(
+      onPressed: () =>
+          ref.read(ttsStateProvider.notifier).toggle(contentId, text),
+      tooltip: isPlaying ? 'Vorlesen stoppen' : 'Zitat vorlesen',
+      iconSize: size + 4,
+      icon: Icon(
         isPlaying ? Icons.stop_rounded : Icons.volume_up_outlined,
-        size: size,
-        color: isPlaying ? AppColors.red : AppColors.inkLight,
+        color: isPlaying ? scheme.primary : scheme.onSurfaceVariant,
       ),
     );
   }

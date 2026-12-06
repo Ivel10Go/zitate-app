@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -45,38 +46,35 @@ class QuoteCard extends ConsumerWidget {
           // Kicker-Band (rot)
           Container(
             color: scheme.primary,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
             child: Row(
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    '${quoteAuthorLabel(quote).toUpperCase()} · ${quote.year}',
+                    '${quoteAuthorLabel(quote).toUpperCase()}, ${quote.year}',
                     style: AppTheme.quoteCardKicker,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                if (onShare != null) ...<Widget>[
+                if (onShare != null)
                   IconButton(
                     onPressed: onShare,
                     icon: const Icon(Icons.ios_share_rounded),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 28,
-                      minHeight: 28,
-                    ),
-                    iconSize: 16,
+                    iconSize: 20,
                     color: scheme.onPrimary,
-                    tooltip: 'Teilen',
+                    tooltip: 'Zitat teilen',
                   ),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  quote.chapter,
-                  style: GoogleFonts.ibmPlexSans(
-                    fontSize: 8,
-                    color: scheme.onPrimary.withAlpha((0.7 * 255).round()),
+                IconButton(
+                  onPressed: () => _toggleFavorite(context, ref, isFavorite),
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
                   ),
+                  iconSize: 22,
+                  color: scheme.onPrimary,
+                  tooltip: isFavorite
+                      ? 'Aus Favoriten entfernen'
+                      : 'In Favoriten speichern',
                 ),
               ],
             ),
@@ -101,45 +99,6 @@ class QuoteCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Align(
-                        alignment: Alignment.topRight,
-                        child: IconButton(
-                          onPressed: () async {
-                            try {
-                              final repo = ref.read(quoteRepositoryProvider);
-                              if (isFavorite) {
-                                await repo.removeFavorite(quote.id);
-                                return;
-                              }
-                              await repo.addFavorite(quote.id);
-                            } catch (error, stackTrace) {
-                              debugPrint(
-                                '[QuoteCard] Favorite toggle failed: $error',
-                              );
-                              debugPrintStack(stackTrace: stackTrace);
-                            }
-                          },
-                          icon: Icon(
-                            isFavorite ? Icons.favorite : Icons.favorite_border,
-                            size: 18,
-                            color: isFavorite
-                                ? scheme.primary
-                                : scheme.onSurface.withAlpha(
-                                    (0.6 * 255).round(),
-                                  ),
-                          ),
-                          splashRadius: 18,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 28,
-                            minHeight: 28,
-                          ),
-                          tooltip: isFavorite
-                              ? 'Aus Favoriten entfernen'
-                              : 'Zu Favoriten',
-                        ),
-                      ),
-                      const SizedBox(height: 4),
                       // Zitat-Text
                       AdaptiveQuoteText(
                         text: quoteText,
@@ -151,14 +110,10 @@ class QuoteCard extends ConsumerWidget {
                       if (isLongQuote) ...<Widget>[
                         const SizedBox(height: 8),
                         Text(
-                          'Langes Zitat gekürzt – tippen für Volltext',
+                          'Gekürzt. Tippe für den vollständigen Text.',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurface.withAlpha(
-                              (0.6 * 255).round(),
-                            ),
-                            letterSpacing: 0.2,
+                            fontSize: 13,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -168,14 +123,24 @@ class QuoteCard extends ConsumerWidget {
                       const SizedBox(height: 10),
                       // Attribution
                       Text(
-                        '— ${quoteAuthorLabel(quote)}',
+                        quoteAuthorLabel(quote),
                         style: GoogleFonts.playfairDisplay(
-                          fontSize: 11,
-                          color: scheme.onSurface.withAlpha(
-                            (0.85 * 255).round(),
-                          ),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
                         ),
                       ),
+                      if (quote.source.trim().isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          quote.source.trim(),
+                          style: GoogleFonts.ibmPlexSans(
+                            fontSize: 14,
+                            color: scheme.onSurfaceVariant,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 14),
                       // Tags
                       Wrap(
@@ -194,22 +159,20 @@ class QuoteCard extends ConsumerWidget {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                isLongQuote
-                                    ? 'Tippen für Volltext und Erklärung'
-                                    : 'Tippen für Erklärung und Kontext',
+                                'Erklärung lesen',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
                                 style: GoogleFonts.ibmPlexSans(
-                                  fontSize: 10,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: scheme.primary,
-                                  letterSpacing: 0.4,
                                 ),
                               ),
                             ),
                             Icon(
                               Icons.chevron_right_rounded,
-                              size: 18,
+                              size: 24,
                               color: scheme.primary,
                             ),
                           ],
@@ -228,6 +191,55 @@ class QuoteCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    WidgetRef ref,
+    bool isFavorite,
+  ) async {
+    HapticFeedback.lightImpact();
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final repo = ref.read(quoteRepositoryProvider);
+    try {
+      if (isFavorite) {
+        await repo.removeFavorite(quote.id);
+      } else {
+        await repo.addFavorite(quote.id);
+      }
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              isFavorite
+                  ? 'Aus Favoriten entfernt'
+                  : 'In Favoriten gespeichert',
+            ),
+            duration: const Duration(seconds: 3),
+            action: SnackBarAction(
+              label: 'Rückgängig',
+              onPressed: () {
+                if (isFavorite) {
+                  repo.addFavorite(quote.id);
+                } else {
+                  repo.removeFavorite(quote.id);
+                }
+              },
+            ),
+          ),
+        );
+    } catch (error, stackTrace) {
+      debugPrint('[QuoteCard] Favorite toggle failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      messenger?.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Speichern hat nicht geklappt. Versuche es noch einmal.',
+          ),
+        ),
+      );
+    }
   }
 
   bool _isLongQuote(String value) {

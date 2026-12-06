@@ -53,7 +53,7 @@ class CompactQuoteCard extends StatelessWidget {
                             Text(
                               '— ${quoteAuthorLabel(quote)}',
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: scheme.onSurface.withAlpha(
                                   (0.9 * 255).round(),
                                 ),
@@ -63,7 +63,7 @@ class CompactQuoteCard extends StatelessWidget {
                             Text(
                               quote.year.toString(),
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),

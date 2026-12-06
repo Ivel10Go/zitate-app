@@ -61,7 +61,7 @@ class AnswerReveal extends StatelessWidget {
               Text(
                 verdict,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: accent,
                   letterSpacing: 1.1,
@@ -83,7 +83,7 @@ class AnswerReveal extends StatelessWidget {
             Text(
               origin,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.inkLight,
               ),
@@ -116,7 +116,7 @@ class AnswerReveal extends StatelessWidget {
                     isLastQuestion ? 'ERGEBNIS ANZEIGEN' : 'WEITER',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.paper,
                       letterSpacing: 1.2,

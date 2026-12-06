@@ -13,6 +13,7 @@ import '../../../data/models/user_profile.dart';
 import '../../../domain/providers/daily_content_provider.dart';
 import '../../../core/providers/supabase_auth_provider.dart';
 import '../../../domain/providers/user_profile_provider.dart';
+import '../../../widgets/political_leaning_parliament_picker.dart';
 
 class ProfileSection extends ConsumerWidget {
   const ProfileSection({super.key});
@@ -127,7 +128,7 @@ class ProfileSection extends ConsumerWidget {
           child: Text(
             'Profil zurücksetzen',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.red,
             ),
@@ -163,7 +164,7 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'INTERESSEN BEARBEITEN',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: scheme.primary,
@@ -208,7 +209,7 @@ class ProfileSection extends ConsumerWidget {
                         child: Text(
                           '${selected.length} ausgewählt',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -257,7 +258,7 @@ class ProfileSection extends ConsumerWidget {
                             child: Text(
                               'Keine Treffer.',
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -337,7 +338,7 @@ class ProfileSection extends ConsumerWidget {
                       child: Text(
                         'Mindestens ein Interesse auswählen.',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 10,
+                          fontSize: 12,
                           color: AppColors.red,
                         ),
                       ),
@@ -400,51 +401,64 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'POLITISCHE HALTUNG',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: AppColors.red,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Column(
-                    children: [
-                      for (final leaning in PoliticalLeaning.values)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Material(
-                            color: selected == leaning
-                                ? AppColors.ink.withValues(alpha: 0.1)
-                                : Colors.transparent,
-                            child: InkWell(
-                              onTap: () {
-                                setModalState(() {
-                                  selected = leaning;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: selected == leaning
-                                        ? AppColors.ink
-                                        : AppColors.rule,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Text(
-                                  _leaningLabel(leaning),
-                                  style: GoogleFonts.ibmPlexSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                            ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Das Parlament zeigt die Auswahl als Links-Rechts-Spektrum ohne Extremrand. Tippe auf einen Bereich.',
+                    style: GoogleFonts.ibmPlexSans(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  PoliticalLeaningParliamentPicker(
+                    selected: selected,
+                    onSelect: (leaning) {
+                      setModalState(() {
+                        selected = leaning;
+                      });
+                    },
+                    height: 240,
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: scheme.outline, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'GEWÄHLT',
+                          style: GoogleFonts.ibmPlexSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.red,
+                            letterSpacing: 0.8,
                           ),
                         ),
-                    ],
+                        const SizedBox(height: 6),
+                        Text(
+                          _leaningLabel(selected),
+                          style: GoogleFonts.playfairDisplay(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
@@ -580,7 +594,7 @@ class _ProfileRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: scheme.onSurfaceVariant,
                           height: 1.35,
                         ),
@@ -637,17 +651,17 @@ class _SettingsGroup extends StatelessWidget {
                     Text(
                       title,
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppColors.red,
-                        letterSpacing: 1.4,
+                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -702,7 +716,7 @@ class _DebugPremiumToggle extends StatelessWidget {
                 Text(
                   'Aktiviert Premium-Funktionen lokal (z. B. mehrere Zitate).',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     color: AppColors.inkMuted,
                     height: 1.35,
                   ),

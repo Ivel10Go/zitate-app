@@ -5,6 +5,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'domain/providers/settings_provider.dart';
 import 'presentation/loading/app_loading_screen.dart';
+import 'core/utils/user_facing_error.dart';
 
 class DasKapitalApp extends ConsumerWidget {
   const DasKapitalApp({super.key});
@@ -37,7 +38,7 @@ class DasKapitalApp extends ConsumerWidget {
         home: Scaffold(
           body: AppInlineErrorState(
             title: 'Einstellungen konnten nicht geladen werden',
-            message: 'Fehler: $err',
+            message: userFacingErrorMessage(err),
           ),
         ),
       ),
