@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/pro_launch_config.dart';
 import '../../core/providers/supabase_auth_provider.dart';
 import '../../data/models/daily_content.dart';
 import '../../data/models/quote.dart';
-import '../../data/models/thinker_quote.dart';
+import '../services/daily_content_cache.dart';
 import '../../data/models/user_profile.dart';
 import '../services/daily_content_resolver.dart';
 import '../services/personalization_service.dart';
@@ -28,14 +28,34 @@ final dailyContentResolverProvider = Provider<DailyContentResolver>((Ref ref) {
   );
 });
 
+/// Removes all cached daily-content entries: today's pick (shared with the
+/// home-screen widget via [DailyContentCache]) and the personalized Pro feed.
+/// Call this when the inputs that shape the daily selection change —
+/// interests, political leaning or the home content format — so that
+/// invalidating [dailyContentProvider] re-resolves fresh content instead of
+/// returning the already cached pick for today.
+Future<void> clearDailyContentCache() async {
+  await DailyContentCache.clear();
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs
+        .getKeys()
+        .where((String key) => key.startsWith(_cachedFeedKey))
+        .toList(growable: false);
+    for (final String key in keys) {
+      await prefs.remove(key);
+    }
+  } catch (_) {
+    // Best-effort only.
+  }
+}
+
 /// One store for the whole app: [QuoteRotationStore.record] serializes writes
 /// through its own instance, which only helps if every caller shares it.
 final quoteRotationStoreProvider = Provider<QuoteRotationStore>((Ref ref) {
   return QuoteRotationStore();
 });
 
-const String _cachedDailyContentKey = 'cached_daily_content';
-const String _cachedDailyContentDateKey = 'cached_daily_content_date';
 const String _cachedFeedKey = 'cached_daily_feed';
 
 String _todayKey([DateTime? now]) {
@@ -106,131 +126,17 @@ Future<void> _cacheFeed(
   }
 }
 
-String _serializeDailyContent(DailyContent content) {
-  return jsonEncode(
-    content.when<String>(
-      quote: (quote) => jsonEncode(<String, Object?>{
-        'type': 'quote',
-        'value': quote.toJson(),
-      }),
-      thinkerQuote: (quote) => jsonEncode(<String, Object?>{
-        'type': 'thinkerQuote',
-        'value': <String, Object?>{
-          'id': quote.id,
-          'author': quote.author,
-          'author_type': quote.authorType,
-          'text_de': quote.textDe,
-          'source': quote.source,
-          'year': quote.year,
-          'image_url': quote.imageUrl,
-        },
-      }),
-    ),
-  );
-}
-
-DailyContent? _deserializeDailyContent(String? raw) {
-  if (raw == null || raw.isEmpty) {
-    return null;
-  }
-
-  try {
-    final decoded = jsonDecode(raw);
-    if (decoded is! String) {
-      return null;
-    }
-
-    final payload = jsonDecode(decoded);
-    if (payload is! Map<String, dynamic>) {
-      return null;
-    }
-
-    final type = payload['type'] as String?;
-    final value = payload['value'];
-    if (value is! Map<String, dynamic>) {
-      return null;
-    }
-
-    switch (type) {
-      case 'quote':
-        return DailyContent.quote(quote: Quote.fromJson(value));
-      case 'thinkerQuote':
-        return DailyContent.thinkerQuote(quote: ThinkerQuote.fromJson(value));
-      default:
-        return null;
-    }
-  } catch (_) {
-    return null;
-  }
-}
-
-Future<void> _cacheDailyContent(DailyContent content, String userId) async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now();
-    final dateKey =
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-
-    final userContentKey = '${_cachedDailyContentKey}_${userId}_$dateKey';
-    final userDateKey = '${_cachedDailyContentDateKey}_${userId}_$dateKey';
-
-    await prefs.setString(userContentKey, _serializeDailyContent(content));
-    await prefs.setString(userDateKey, dateKey);
-  } catch (_) {
-    // Cache is best-effort only.
-  }
-}
-
-/// Removes all cached daily-content entries (every user/day). Call this when
-/// the inputs that shape the daily selection change — interests, political
-/// leaning or the home content format — so that invalidating
-/// [dailyContentProvider] re-resolves fresh content instead of returning the
-/// already cached pick for today.
-Future<void> clearDailyContentCache() async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final keys = prefs
-        .getKeys()
-        .where(
-          (String key) =>
-              key.startsWith(_cachedDailyContentKey) ||
-              key.startsWith(_cachedFeedKey),
-        )
-        .toList(growable: false);
-    for (final String key in keys) {
-      await prefs.remove(key);
-    }
-  } catch (_) {
-    // Best-effort only.
-  }
-}
-
-Future<DailyContent?> _readCachedDailyContent(String userId) async {
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final today = DateTime.now();
-    final dateKey =
-        '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-
-    final userContentKey = '${_cachedDailyContentKey}_${userId}_$dateKey';
-    final userDateKey = '${_cachedDailyContentDateKey}_${userId}_$dateKey';
-    final cachedDate = prefs.getString(userDateKey);
-
-    // Only return cached content if it's from today
-    if (cachedDate == dateKey) {
-      return _deserializeDailyContent(prefs.getString(userContentKey));
-    }
-    return null;
-  } catch (_) {
-    return null;
-  }
-}
 
 final dailyContentProvider = FutureProvider<DailyContent>((Ref ref) async {
   // Get current user ID for per-user caching
-  final currentUserId = ref.watch(currentUserIdProvider) ?? 'anonymous_device';
+  final currentUserId =
+      ref.watch(currentUserIdProvider) ?? DailyContentCache.anonymousOwner;
 
-  final cachedContent = await _readCachedDailyContent(currentUserId);
+  // The cache is shared with the home-screen widget's background isolate, so
+  // reusing it here is what keeps both surfaces on the same quote.
+  final cachedContent = await DailyContentCache.read(
+    ownerUserId: currentUserId,
+  );
   if (cachedContent != null) {
     return cachedContent;
   }
@@ -248,11 +154,16 @@ final dailyContentProvider = FutureProvider<DailyContent>((Ref ref) async {
     );
 
     if (content != null) {
-      await _cacheDailyContent(content, currentUserId);
+      await DailyContentCache.write(
+        content: content,
+        ownerUserId: currentUserId,
+      );
       return content;
     }
   } catch (_) {
-    final cachedContent = await _readCachedDailyContent(currentUserId);
+    final cachedContent = await DailyContentCache.read(
+      ownerUserId: currentUserId,
+    );
     if (cachedContent != null) {
       return cachedContent;
     }

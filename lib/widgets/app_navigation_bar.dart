@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Untere Navigationsleiste der drei Haupt-Tabs.
@@ -10,25 +9,31 @@ import 'package:google_fonts/google_fonts.dart';
 /// volles 64dp-Touch-Ziel, gibt haptisches Feedback und meldet sich für
 /// Screenreader als ausgewählter Tab.
 class AppNavigationBar extends StatelessWidget {
-  const AppNavigationBar({required this.selectedIndex, super.key});
+  const AppNavigationBar({
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    super.key,
+  });
 
   final int selectedIndex;
 
+  /// Wird mit dem Branch-Index gerufen — auch beim Tippen auf den bereits
+  /// aktiven Tab, damit die Shell dann auf dessen Startroute zurückspringen
+  /// kann (z. B. von `/quiz` zurück auf `/`).
+  final ValueChanged<int> onDestinationSelected;
+
   static const _destinations = <_NavDestination>[
     _NavDestination(
-      path: '/',
       label: 'Heute',
       icon: Icons.wb_sunny_outlined,
       activeIcon: Icons.wb_sunny,
     ),
     _NavDestination(
-      path: '/favorites',
       label: 'Favoriten',
       icon: Icons.favorite_border,
       activeIcon: Icons.favorite,
     ),
     _NavDestination(
-      path: '/settings',
       label: 'Einstellungen',
       icon: Icons.tune_outlined,
       activeIcon: Icons.tune,
@@ -55,6 +60,7 @@ class AppNavigationBar extends StatelessWidget {
                   child: _NavItem(
                     destination: _destinations[index],
                     isActive: index == selectedIndex,
+                    onTap: () => onDestinationSelected(index),
                   ),
                 ),
             ],
@@ -66,10 +72,15 @@ class AppNavigationBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.destination, required this.isActive});
+  const _NavItem({
+    required this.destination,
+    required this.isActive,
+    required this.onTap,
+  });
 
   final _NavDestination destination;
   final bool isActive;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -85,11 +96,10 @@ class _NavItem extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: () {
-          if (isActive) {
-            return;
+          if (!isActive) {
+            HapticFeedback.selectionClick();
           }
-          HapticFeedback.selectionClick();
-          context.go(destination.path);
+          onTap();
         },
         child: Stack(
           alignment: Alignment.center,
@@ -135,13 +145,11 @@ class _NavItem extends StatelessWidget {
 
 class _NavDestination {
   const _NavDestination({
-    required this.path,
     required this.label,
     required this.icon,
     required this.activeIcon,
   });
 
-  final String path;
   final String label;
   final IconData icon;
   final IconData activeIcon;
