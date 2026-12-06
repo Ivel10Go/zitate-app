@@ -9,6 +9,7 @@ import '../../core/providers/supabase_auth_provider.dart';
 import '../../core/services/supabase_auth_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/app_decorated_scaffold.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -83,9 +84,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   );
                 } catch (e) {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Fehler: $e')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(userFacingErrorMessage(e))),
+                  );
                 }
               },
               child: const Text('Senden'),
@@ -107,15 +108,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final authController = ref.read(authControllerProvider.notifier);
-    final success = _isSignUp
-        ? await authController.signUp(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          )
-        : await authController.signIn(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
+    final bool success;
+    if (_isSignUp) {
+      final outcome = await authController.signUp(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      success = outcome != SignUpOutcome.failed;
+    } else {
+      success = await authController.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+    }
 
     if (!mounted) {
       return;
@@ -175,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ? 'Erstelle ein neues Konto'
                       : 'Melde dich an, um zu beginnen',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w400,
                     color: scheme.onSurfaceVariant,
                     height: 1.5,
@@ -359,7 +364,7 @@ class _ActionButton extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: scheme.surface,
                     letterSpacing: 1.2,

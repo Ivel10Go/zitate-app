@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/purchases_provider.dart';
 import '../../core/services/purchases_service.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class PaywallButton extends ConsumerStatefulWidget {
   const PaywallButton({super.key});
@@ -43,7 +44,7 @@ class _PaywallButtonState extends ConsumerState<PaywallButton> {
                 }
               } catch (e) {
                 messenger.showSnackBar(
-                  SnackBar(content: Text('Fehler beim Kauf: $e')),
+                  SnackBar(content: Text(userFacingErrorMessage(e))),
                 );
               } finally {
                 if (mounted) {

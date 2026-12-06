@@ -41,7 +41,7 @@ class _StreakCalendarState extends ConsumerState<StreakCalendar> {
                   _monthLabel(_month),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
                     letterSpacing: 0.8,
@@ -70,7 +70,7 @@ class _StreakCalendarState extends ConsumerState<StreakCalendar> {
                       label,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: AppColors.inkMuted,
                         fontWeight: FontWeight.w600,
                       ),

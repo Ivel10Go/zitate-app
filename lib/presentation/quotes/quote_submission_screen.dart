@@ -6,11 +6,12 @@ import '../../core/services/feedback_submission_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/quote.dart';
+import '../../domain/providers/supabase_auth_provider.dart';
 import '../../domain/services/quote_deduplication_service.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
-import '../../data/database/app_database.dart';
-import '../../data/repositories/quote_repository.dart';
+import '../../domain/providers/repository_providers.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class QuoteSubmissionScreen extends StatelessWidget {
   const QuoteSubmissionScreen({super.key});
@@ -58,8 +59,9 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
     }
 
     try {
-      final db = AppDatabase();
-      final repository = QuoteRepository(db);
+      // Bewusst über den Provider: eine zweite AppDatabase()-Instanz würde
+      // eine eigene Verbindung auf dieselbe Datei öffnen.
+      final repository = ref.read(quoteRepositoryProvider);
       final allQuotesStream = repository.watchAllQuotes();
       final allQuotes = await allQuotesStream.first;
       final similar = QuoteDeduplicationService.findSimilarQuotes(
@@ -79,7 +81,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Fehler beim Prüfen: $e')));
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(e))));
       }
     }
   }
@@ -123,7 +125,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                         Text(
                           '"${quote.textDe}"',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontStyle: FontStyle.italic,
                             color: AppColors.ink,
                           ),
@@ -132,7 +134,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                         Text(
                           '${quote.source} • ${quote.year}',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: AppColors.inkLight,
                           ),
                         ),
@@ -144,7 +146,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                 Text(
                   'Möchtest du dein Zitat trotzdem einreichen? Es könnte eine neue Variante oder Quelle sein.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                   ),
                 ),
@@ -195,8 +197,16 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
     setState(() => _isSubmitting = true);
 
     try {
+      // Angemeldete Einreichungen werden dem Konto zugeordnet, damit die
+      // Prüfung nachfragen kann; Gäste reichen anonym ein.
+      final currentUser = ref
+          .read(currentSupabaseUserProvider)
+          .maybeWhen(data: (user) => user, orElse: () => null);
+
       final service = FeedbackSubmissionService();
       await service.submitQuoteSubmission(
+        submittedBy: currentUser?.id,
+        submitterEmail: currentUser?.email,
         quote: _textController.text,
         author: _authorController.text,
         source: _sourceController.text.isEmpty ? null : _sourceController.text,
@@ -232,7 +242,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Fehler beim Senden: $e')));
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(e))));
       }
     } finally {
       if (mounted) {
@@ -295,7 +305,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                   Text(
                     'Teile dein Lieblingszitat',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       color: scheme.onSurfaceVariant,
                       height: 1.5,
                     ),
@@ -393,7 +403,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                   Text(
                     _showAdvanced ? 'Weniger Optionen' : 'Mehr Optionen',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.inkLight,
                     ),
                   ),
@@ -439,7 +449,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                     '⚠ ${_similarQuotes!.length} ähnliche(s) Zitat(e) gefunden. '
                     'Bitte prüfen vor dem Senden.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.red,
                     ),
                   ),
@@ -464,7 +474,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                               'DUPLIKATE PRÜFEN',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onSurface,
                                 letterSpacing: 1.0,
@@ -494,7 +504,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                                   : 'ZITAT SENDEN',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: scheme.surface,
                                 letterSpacing: 1.0,

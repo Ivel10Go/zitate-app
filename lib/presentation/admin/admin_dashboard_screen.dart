@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -7,8 +8,10 @@ import '../../data/models/daily_content.dart';
 import '../../domain/providers/admin_access_provider.dart';
 import '../../domain/providers/app_mode_provider.dart';
 import '../../domain/providers/daily_content_provider.dart';
+import '../../domain/providers/submissions_provider.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
@@ -123,9 +126,59 @@ class AdminDashboardScreen extends ConsumerWidget {
               ),
               error: (error, _) => AppInlineErrorState(
                 title: 'Content-Status konnte nicht geladen werden',
-                message: 'Fehler: $error',
+                message: userFacingErrorMessage(error),
                 onRetry: () => ref.invalidate(dailyContentProvider),
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Panel(
+            title: 'EINGEREICHTE ZITATE',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                ref
+                    .watch(pendingSubmissionCountProvider)
+                    .when(
+                      data: (count) => Text(
+                        count == 0
+                            ? 'Aktuell wartet keine Einreichung auf Prüfung.'
+                            : count == 1
+                            ? '1 Einreichung wartet auf Prüfung.'
+                            : '$count Einreichungen warten auf Prüfung.',
+                        style: GoogleFonts.ibmPlexSans(
+                          fontSize: 12,
+                          color: AppColors.ink,
+                          height: 1.4,
+                        ),
+                      ),
+                      loading: () => Text(
+                        'Einreichungen werden gezählt …',
+                        style: GoogleFonts.ibmPlexSans(
+                          fontSize: 12,
+                          color: AppColors.inkLight,
+                        ),
+                      ),
+                      error: (error, _) => Text(
+                        'Anzahl konnte nicht geladen werden. Prüfe die '
+                        'Internetverbindung und ob dein Konto in Supabase als '
+                        'Admin markiert ist.',
+                        style: GoogleFonts.ibmPlexSans(
+                          fontSize: 11,
+                          color: AppColors.inkLight,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: _ActionButton(
+                    label: 'EINREICHUNGEN PRÜFEN',
+                    onTap: () => context.push('/admin/submissions'),
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -175,7 +228,7 @@ class _AdminIntroCard extends StatelessWidget {
           Text(
             'INTERNE STEÜRUNG',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.1,
@@ -185,7 +238,7 @@ class _AdminIntroCard extends StatelessWidget {
           Text(
             'Dieser Bereich zeigt den aktüllen Modus, den heute geladenen Content und Schnellaktionen für Pflege und Kontrolle.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: AppColors.inkLight,
               height: 1.5,
             ),
@@ -230,7 +283,7 @@ class _Panel extends StatelessWidget {
             Text(
               title,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
                 color: AppColors.red,
@@ -267,7 +320,7 @@ class _ModeButton extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: selected ? AppColors.redOnRed : AppColors.ink,
             ),
@@ -301,7 +354,7 @@ class _ActionButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.paper,
                 letterSpacing: 1,

@@ -1,9 +1,8 @@
 Upload-Anleitung (Kurz)
 
-1) Prüfe `android/app/build.gradle.kts`:
-   - Stelle sicher, dass `applicationId` auf deine Play-Paket-ID gesetzt ist (z.B. com.mycompany.marx_app).
+1) Paket-ID: `com.quotidian.app` (android/app/build.gradle.kts). Nach dem ersten Upload nicht mehr ändern.
 
-2) Keystore:
+2) Keystore (Pflicht — ohne gültige key.properties bricht `flutter build appbundle` jetzt mit einer Fehlermeldung ab, statt still mit dem Debug-Schlüssel zu signieren):
    - Falls du einen Release-Keystore besitzt: lege die Datei unter Projekt-Root ab (z.B. `release.keystore`) und passe `key.properties` an.
    - Falls nicht, generiere lokal mit `keytool` (Teil des JDK). Beispiel:
      keytool -genkeypair -v -keystore release.keystore -storetype PKCS12 -alias marx_release -keyalg RSA -keysize 2048 -validity 10000 -storepass <storePw> -keypass <keyPw> -dname "CN=Marx App, OU=Dev, O=Name, L=City, ST=Region, C=DE"

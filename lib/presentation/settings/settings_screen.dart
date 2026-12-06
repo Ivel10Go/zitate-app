@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../core/constants/pro_launch_config.dart';
+import '../../core/providers/purchases_provider.dart';
 import '../../core/services/feedback_submission_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -16,13 +18,11 @@ import '../../domain/providers/settings_provider.dart';
 import '../../domain/providers/user_profile_provider.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
-import '../../widgets/app_navigation_bar.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({this.showBottomNavigationBar = true, super.key});
-
-  final bool showBottomNavigationBar;
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,18 +30,16 @@ class SettingsScreen extends ConsumerWidget {
     final settingsAsync = ref.watch(settingsControllerProvider);
     final appMode = ref.watch(appModeNotifierProvider);
     final isAdmin = ref.watch(adminAccessProvider);
+    final isPro = ref.watch(isProProvider);
 
     return AndroidBackGuard(
       child: AppDecoratedScaffold(
         appBar: null,
-        bottomNavigationBar: showBottomNavigationBar
-            ? const AppNavigationBar(selectedIndex: 2)
-            : null,
         child: Column(
           children: <Widget>[
             EditorialSectionTitle(
-              label: 'EINSTELLUNGEN',
-              title: 'EINSTELLUNGEN',
+              label: '',
+              title: 'Einstellungen',
               subtitle: 'Steuere, was du täglich siehst und wie du lernst.',
             ),
             Container(height: 1, color: scheme.outline),
@@ -61,6 +59,28 @@ class SettingsScreen extends ConsumerWidget {
                         subtitle: 'Anmeldung, Konto und Datenschutz',
                         icon: Icons.person_rounded,
                         onTap: () => context.push('/account'),
+                      ),
+                      if (kProLaunchEnabled) ...<Widget>[
+                        SizedBox(height: AppTheme.spacingLarge),
+                        _SettingsLinkCard(
+                          title: 'ZITATE APP PRO',
+                          subtitle: isPro
+                              ? 'Pro aktiv — Abo verwalten'
+                              : 'Personalisierter Feed, Denkeratlas & mehr',
+                          icon: isPro
+                              ? Icons.workspace_premium_rounded
+                              : Icons.workspace_premium_outlined,
+                          onTap: () => context.push('/paywall'),
+                        ),
+                      ],
+                      SizedBox(height: AppTheme.spacingLarge),
+                      _SettingsLinkCard(
+                        title: 'ZITAT EINREICHEN',
+                        subtitle:
+                            'Schlage ein Zitat vor — es wird geprüft und '
+                            'ggf. aufgenommen',
+                        icon: Icons.edit_note_rounded,
+                        onTap: () => context.push('/submit-quote'),
                       ),
                       SizedBox(height: AppTheme.spacingLarge),
                       const _ContentPreferencesGroup(),
@@ -85,7 +105,7 @@ class SettingsScreen extends ConsumerWidget {
                                 Text(
                                   _modeLabel(appMode),
                                   style: GoogleFonts.ibmPlexSans(
-                                    fontSize: 11,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.red,
                                   ),
@@ -93,6 +113,16 @@ class SettingsScreen extends ConsumerWidget {
                               ],
                             ),
                             const SizedBox(height: 14),
+                            SizedBox(
+                              width: double.infinity,
+                              child: _SettingsActionButton(
+                                label: 'EINREICHUNGEN PRÜFEN',
+                                filled: false,
+                                onTap: () =>
+                                    context.push('/admin/submissions'),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
                             Row(
                               children: <Widget>[
                                 Expanded(
@@ -141,7 +171,7 @@ class SettingsScreen extends ConsumerWidget {
                           Text(
                             'Diese Werkzeuge sind für Pflege und Rücksetzung gedacht, nicht für den regulären Tagesgebrauch.',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: AppColors.inkLight,
                               height: 1.5,
                             ),
@@ -176,7 +206,7 @@ class SettingsScreen extends ConsumerWidget {
                                         ? 'Gesehen'
                                         : 'Offen',
                                     style: GoogleFonts.ibmPlexSans(
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       color: AppColors.inkLight,
                                     ),
                                   ),
@@ -193,7 +223,7 @@ class SettingsScreen extends ConsumerWidget {
                                     child: Text(
                                       'ANWENDEN',
                                       style: GoogleFonts.ibmPlexSans(
-                                        fontSize: 10,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.red,
                                         letterSpacing: 1.0,
@@ -223,7 +253,7 @@ class SettingsScreen extends ConsumerWidget {
                                   Text(
                                     'Setzt den aktuellen Serien-Status auf null.',
                                     style: GoogleFonts.ibmPlexSans(
-                                      fontSize: 10,
+                                      fontSize: 12,
                                       color: AppColors.inkLight,
                                     ),
                                   ),
@@ -253,9 +283,9 @@ class SettingsScreen extends ConsumerWidget {
                         title: 'RECHTLICHES',
                         children: <Widget>[
                           Text(
-                            'Datenschutz, Haftung und Urheberhinweise einsehen und die Absturzdiagnose bewusst aktivieren.',
+                            'Impressum, Datenschutz, Haftung und Urheberhinweise einsehen und die Absturzdiagnose bewusst aktivieren.',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: AppColors.inkLight,
                               height: 1.5,
                             ),
@@ -267,6 +297,15 @@ class SettingsScreen extends ConsumerWidget {
                               label: 'DATENSCHUTZ & RECHTLICHES',
                               filled: false,
                               onTap: () => context.push('/legal'),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: _SettingsActionButton(
+                              label: 'IMPRESSUM',
+                              filled: false,
+                              onTap: () => context.push('/impressum'),
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -290,7 +329,7 @@ class SettingsScreen extends ConsumerWidget {
                                           ? 'Aktiviert'
                                           : 'Deaktiviert',
                                       style: GoogleFonts.ibmPlexSans(
-                                        fontSize: 10,
+                                        fontSize: 12,
                                         color: AppColors.inkLight,
                                       ),
                                     ),
@@ -322,7 +361,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 error: (error, _) => AppInlineErrorState(
                   title: 'Einstellungen konnten nicht geladen werden',
-                  message: 'Fehler: $error',
+                  message: userFacingErrorMessage(error),
                   onRetry: () => ref.invalidate(settingsControllerProvider),
                 ),
               ),
@@ -358,7 +397,7 @@ Widget _fieldLabel(String text) {
   return Text(
     text,
     style: GoogleFonts.ibmPlexSans(
-      fontSize: 9,
+      fontSize: 11,
       fontWeight: FontWeight.w700,
       color: AppColors.red,
       letterSpacing: 1.2,
@@ -402,7 +441,7 @@ class _ContentPreferencesGroup extends ConsumerWidget {
         Text(
           'Wähle Bereiche, die dein täglicher Feed bevorzugen soll.',
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 11,
+            fontSize: 13,
             color: scheme.onSurfaceVariant,
             height: 1.4,
           ),
@@ -454,7 +493,7 @@ class _ContentPreferencesGroup extends ConsumerWidget {
           'Änderungen wirken sich ab morgen auf dein Tageszitat aus. '
           'Mit Pro erhältst du sofort einen Feed aus mehreren Zitaten zu deinen Interessen.',
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 10,
+            fontSize: 12,
             color: scheme.onSurfaceVariant,
             height: 1.5,
           ),
@@ -500,7 +539,7 @@ class _NotificationsGroup extends ConsumerWidget {
                   Text(
                     enabled ? 'Aktiviert' : 'Deaktiviert',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.inkLight,
                     ),
                   ),
@@ -534,7 +573,7 @@ class _NotificationsGroup extends ConsumerWidget {
                 Text(
                   'Wann dein Tageszitat erscheint.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     color: AppColors.inkLight,
                   ),
                 ),
@@ -617,7 +656,7 @@ class _ChoicePill extends StatelessWidget {
             child: Text(
               label,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : scheme.onSurface,
                 letterSpacing: 0.3,
@@ -671,17 +710,17 @@ class _SettingsGroup extends StatelessWidget {
                       Text(
                         title,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: AppColors.red,
-                          letterSpacing: 1.4,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         _getSubtitleForTitle(title),
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -774,7 +813,7 @@ class _SettingsActionButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: filled ? scheme.surface : scheme.onSurface,
                 letterSpacing: 1.0,
@@ -835,17 +874,17 @@ class _SettingsLinkCard extends StatelessWidget {
                       Text(
                         title,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: AppColors.red,
-                          letterSpacing: 1.4,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: scheme.onSurface,
                         ),
@@ -880,7 +919,7 @@ class _BugReportFooter extends StatelessWidget {
           Text(
             'Probleme entdeckt?',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               color: scheme.onSurfaceVariant,
             ),
           ),
@@ -890,7 +929,7 @@ class _BugReportFooter extends StatelessWidget {
               foregroundColor: AppColors.red,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               textStyle: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
               ),
@@ -970,7 +1009,7 @@ class _BugReportSheetState extends State<_BugReportSheet> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Fehler beim Senden: $e')));
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(e))));
       }
     } finally {
       if (mounted) {
@@ -1027,17 +1066,17 @@ class _BugReportSheetState extends State<_BugReportSheet> {
                           Text(
                             'FEHLER & RÜCKMELDUNGEN',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppColors.red,
-                              letterSpacing: 1.4,
+                              letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Probleme berichten',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -1052,7 +1091,7 @@ class _BugReportSheetState extends State<_BugReportSheet> {
                 Text(
                   'Hilf uns, die App zu verbessern. Melde Fehler oder sende uns Rückmeldung.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                     height: 1.5,
                   ),

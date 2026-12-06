@@ -52,42 +52,58 @@ class EditorialSectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final effectiveTitleStyle = titleStyle ?? AppTheme.masthead;
+    final effectiveTitleStyle =
+        titleStyle ?? AppTheme.masthead.copyWith(color: scheme.onSurface);
     final effectiveSubtitleStyle =
         subtitleStyle ??
         AppTheme.mastHeadSubtitle.copyWith(color: scheme.onSurfaceVariant);
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 104),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppTheme.spacingLarge,
-          AppTheme.spacingBase,
-          AppTheme.spacingLarge,
-          AppTheme.spacingBase,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Text(
-                  label.toUpperCase(),
-                  style: AppTheme.labelSmall.copyWith(
-                    color: scheme.primary.withValues(alpha: 0.85),
-                  ),
+    final showLabel =
+        label.trim().isNotEmpty &&
+        label.trim().toLowerCase() != title.trim().toLowerCase();
+
+    return Semantics(
+      header: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 96),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppTheme.spacingLarge,
+            AppTheme.spacingBase,
+            AppTheme.spacingLarge,
+            AppTheme.spacingBase,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // Die Kennzeile erscheint nur, wenn sie etwas anderes sagt als der
+              // Titel — "HEUTE" über "HEUTE" war reines Rauschen.
+              if (showLabel || trailing != null) ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    if (showLabel)
+                      Text(
+                        label,
+                        style: AppTheme.labelSmall.copyWith(
+                          color: scheme.primary,
+                        ),
+                      ),
+                    if (trailing != null) ...<Widget>[
+                      const Spacer(),
+                      trailing!,
+                    ],
+                  ],
                 ),
-                if (trailing != null) ...<Widget>[const Spacer(), trailing!],
+                const SizedBox(height: 6),
               ],
-            ),
-            const SizedBox(height: 6),
-            Text(title, style: effectiveTitleStyle),
-            const SizedBox(height: 8),
-            Text(subtitle, style: effectiveSubtitleStyle),
-            const SizedBox(height: 12),
-            Divider(color: scheme.primary.withValues(alpha: 0.25), height: 1),
-          ],
+              Text(title, style: effectiveTitleStyle),
+              const SizedBox(height: 8),
+              Text(subtitle, style: effectiveSubtitleStyle),
+              const SizedBox(height: 12),
+              Divider(color: scheme.outline, height: 1),
+            ],
+          ),
         ),
       ),
     );

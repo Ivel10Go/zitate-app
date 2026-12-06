@@ -11,6 +11,7 @@ import '../../core/services/purchases_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 /// Editorial paywall page ("Verlagsanzeige"), see docs/paywall_design.md.
 class PurchasePage extends ConsumerStatefulWidget {
@@ -33,6 +34,7 @@ class _PurchasePageState extends ConsumerState<PurchasePage> {
     'Personalisierter Zitate-Feed',
     'Kompletter Denkeratlas mit Suche',
     'Zitat-Quiz ohne Tageslimit',
+    'PDF-Export deiner Favoriten',
   ];
 
   @override
@@ -140,7 +142,7 @@ class _PurchasePageState extends ConsumerState<PurchasePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Fehler beim Kauf: $e — Bitte erneut versuchen.'),
+          content: Text(userFacingErrorMessage(e)),
           duration: const Duration(seconds: 5),
         ),
       );
@@ -193,9 +195,7 @@ class _PurchasePageState extends ConsumerState<PurchasePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Fehler beim Wiederherstellen: $e — Bitte erneut versuchen.',
-          ),
+          content: Text(userFacingErrorMessage(e)),
           duration: const Duration(seconds: 5),
         ),
       );
@@ -384,10 +384,10 @@ class _PurchasePageState extends ConsumerState<PurchasePage> {
                     label,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.redOnRed,
-                      letterSpacing: 1.5,
+                      letterSpacing: 0.8,
                     ),
                   ),
           ),
@@ -527,10 +527,10 @@ class _Masthead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final overlineStyle = GoogleFonts.ibmPlexSans(
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       color: scheme.onSurfaceVariant,
-      letterSpacing: 1.8,
+      letterSpacing: 0.8,
     );
 
     return Column(
@@ -593,10 +593,10 @@ class _ProActiveCard extends StatelessWidget {
           Text(
             'PRO AKTIV',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.saved,
-              letterSpacing: 1.5,
+              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: 10),
@@ -612,7 +612,7 @@ class _ProActiveCard extends StatelessWidget {
           Text(
             'Käufe lassen sich jederzeit wiederherstellen.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: scheme.onSurfaceVariant,
               height: 1.5,
             ),
@@ -637,10 +637,10 @@ class _FeatureList extends StatelessWidget {
         Text(
           'WAS PRO FREISCHALTET',
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: scheme.onSurfaceVariant,
-            letterSpacing: 1.8,
+            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: 10),
@@ -718,10 +718,10 @@ class _PackageCard extends StatelessWidget {
                 Text(
                   label,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: selected ? AppColors.red : scheme.onSurfaceVariant,
-                    letterSpacing: 1.5,
+                    letterSpacing: 0.8,
                   ),
                 ),
                 const Spacer(),
@@ -729,7 +729,7 @@ class _PackageCard extends StatelessWidget {
                   Text(
                     'EMPFOHLEN',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.red,
                       letterSpacing: 1.2,
@@ -754,7 +754,7 @@ class _PackageCard extends StatelessWidget {
                 Text(
                   periodSuffix,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

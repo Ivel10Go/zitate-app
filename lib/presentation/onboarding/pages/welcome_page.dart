@@ -50,7 +50,7 @@ class WelcomePage extends StatelessWidget {
                 'Die App verbindet Zitate mit einer ruhigen, personalisierten Tagesausgabe.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.6,
                 ),
@@ -60,7 +60,7 @@ class WelcomePage extends StatelessWidget {
                 'Du entscheidest, welche Qüllen und Themen im Feed haeufiger auftauchen.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.6,
                 ),

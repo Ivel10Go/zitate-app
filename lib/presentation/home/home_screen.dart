@@ -7,10 +7,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/services/widget_sync_service.dart';
 import '../../core/services/supabase_sync_service.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/constants/pro_launch_config.dart';
 import '../../core/providers/purchases_provider.dart';
 import '../../core/utils/share_card_renderer.dart';
+import '../../core/utils/user_facing_error.dart';
 import '../../data/models/daily_content.dart';
 import '../../data/models/quote.dart';
 import '../../data/models/thinker_quote.dart';
@@ -21,17 +22,15 @@ import '../../domain/providers/supabase_auth_provider.dart';
 import '../../domain/providers/user_profile_provider.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
-import '../../widgets/app_navigation_bar.dart';
 import '../../widgets/adaptive_quote_text.dart';
 import '../../widgets/quote_card.dart';
 import '../loading/app_loading_screen.dart';
 import '../shared/icon_circle.dart';
 import '../shared/app_card.dart';
+import '../shared/quote_insight_sheet.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({this.showBottomNavigationBar = true, super.key});
-
-  final bool showBottomNavigationBar;
+  const HomeScreen({super.key});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -48,6 +47,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   String? _lastWidgetSyncSignature;
   bool _widgetSyncInFlight = false;
   bool _widgetSyncNeedsRetry = false;
+
+  /// What the last Supabase profile sync wrote, so repeat emissions of the same
+  /// day for the same user do not re-issue an identical cloud write.
+  String? _lastSyncedQuoteDate;
+  String? _lastSyncedUserId;
 
   @override
   void initState() {
@@ -182,6 +186,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final todayStr =
         '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
+    // This runs on every emission of dailyContentProvider — including each
+    // pull-to-refresh and every retry — and the payload is identical each time.
+    // One write per user per day is all the cloud profile needs.
+    if (_lastSyncedQuoteDate == todayStr && _lastSyncedUserId == userId) {
+      return;
+    }
+    _lastSyncedQuoteDate = todayStr;
+    _lastSyncedUserId = userId;
+
     unawaited(
       Future(() async {
         try {
@@ -205,6 +218,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
   }
 
+  /// Awaits the re-resolution rather than returning immediately, so the refresh
+  /// indicator stays up until there is actually something new to show.
+  ///
+  /// Both providers are invalidated: the carousel is fed by
+  /// `premiumDailyQuotesProvider`, so refreshing only `dailyContentProvider`
+  /// left the visible content untouched. Today's pick itself is cached per day
+  /// by design and will usually come back identical — the value here is
+  /// recovering from a transient error, not shuffling the quote.
+  Future<void> _refresh() async {
+    ref.invalidate(dailyContentProvider);
+    ref.invalidate(premiumDailyQuotesProvider);
+    await Future.wait<void>(<Future<void>>[
+      ref.read(dailyContentProvider.future).then((_) {}).catchError((_) {}),
+      ref.read(premiumDailyQuotesProvider.future).then((_) {}).catchError((_) {}),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final dailyContent = ref.watch(dailyContentProvider);
@@ -216,11 +246,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     return AndroidBackGuard(
       child: AppDecoratedScaffold(
         appBar: null,
-        bottomNavigationBar: widget.showBottomNavigationBar
-            ? const AppNavigationBar(selectedIndex: 0)
-            : null,
         child: RefreshIndicator(
-          onRefresh: () async => ref.invalidate(dailyContentProvider),
+          onRefresh: _refresh,
           child: ListView(
             padding: EdgeInsets.zero,
             physics: const AlwaysScrollableScrollPhysics(
@@ -228,14 +255,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
             children: <Widget>[
               EditorialSectionTitle(
-                label: 'HEUTE',
-                title: 'HEUTE',
-                subtitle:
-                    'Deine tägliche Ausgabe aus Zitaten und historischen Fakten.',
+                label: _mastheadDate(),
+                title: 'Heute',
+                subtitle: 'Ein Zitat am Tag, mit Quelle und Erklärung.',
                 trailing: Text(
-                  _mastheadSubtitle(),
-                  style: AppTheme.mastHeadSubtitle.copyWith(
-                    color: AppColors.inkLight,
+                  'Ausgabe ${_issueNumber()}',
+                  style: AppTheme.labelSmall.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -258,14 +284,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           quote: (quote) {
                             final fallbackCard = QuoteCard(
                               quote: quote,
-                              onShare: () => ShareCardRenderer().shareQuote(
-                                quote,
-                                context,
-                              ),
+                              onShare: () => ShareCardRenderer().shareQuote(quote),
                               onTap: () =>
-                                  _showQuoteInsightSheet(context, quote),
+                                  showQuoteInsightSheet(context, quote),
                               onLongPress: () =>
-                                  _showQuoteInsightSheet(context, quote),
+                                  showQuoteInsightSheet(context, quote),
                             );
 
                             if (!isPro) {
@@ -280,7 +303,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                                 return _MainQuoteScroller(
                                   quotes: visibleQuotes,
                                   onQuoteTap: (Quote selectedQuote) =>
-                                      _showQuoteInsightSheet(
+                                      showQuoteInsightSheet(
                                         context,
                                         selectedQuote,
                                       ),
@@ -297,12 +320,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     );
                   },
                   loading: () => const AppInlineLoadingState(
-                    title: 'Tagesinhalt wird geladen',
-                    subtitle: 'Home, Details und Widget werden vorbereitet ...',
+                    title: 'Das heutige Zitat wird geladen',
+                    subtitle: 'Einen Moment.',
                   ),
                   error: (error, _) => AppInlineErrorState(
-                    title: 'Ladevorgang fehlgeschlagen',
-                    message: 'Fehler: $error',
+                    title: 'Das heutige Zitat konnte nicht geladen werden',
+                    message: userFacingErrorMessage(error),
                     onRetry: () => ref.invalidate(dailyContentProvider),
                   ),
                 ),
@@ -333,48 +356,53 @@ class _ExploreSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return AppCard(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            'ENTDECKEN',
-            style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
-              letterSpacing: 1.8,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Weiterlesen',
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 4),
-          _ExploreLinkRow(
-            label: 'DENKERATLAS',
-            description: 'Alle Denker und Zitate durchstöbern',
-            isProFeature: true,
-            onTap: () => context.push('/thinkers'),
+        ),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: <Widget>[
+              _ExploreLinkRow(
+                icon: Icons.people_outline,
+                label: 'Denkeratlas',
+                description: 'Alle Denkerinnen und Denker mit ihren Zitaten',
+                isProFeature: kProLaunchEnabled,
+                onTap: () => context.push('/thinkers'),
+              ),
+              Divider(height: 1, color: scheme.outline),
+              _ExploreLinkRow(
+                icon: Icons.quiz_outlined,
+                label: 'Zitat-Quiz',
+                description: 'Erkennst du, wer es gesagt hat?',
+                isProFeature: false,
+                onTap: () => context.push('/quiz'),
+              ),
+            ],
           ),
-          Container(height: 1, color: scheme.outline),
-          _ExploreLinkRow(
-            label: 'ZITAT-QUIZ',
-            description: 'Erkennst du die Quelle? 10 Fragen täglich',
-            isProFeature: false,
-            onTap: () => context.push('/quiz'),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _ExploreLinkRow extends StatelessWidget {
   const _ExploreLinkRow({
+    required this.icon,
     required this.label,
     required this.description,
     required this.isProFeature,
     required this.onTap,
   });
 
+  final IconData icon;
   final String label;
   final String description;
   final bool isProFeature;
@@ -383,70 +411,69 @@ class _ExploreLinkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         child: Row(
           children: <Widget>[
+            Icon(icon, size: 24, color: scheme.primary),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Text(
-                        label,
-                        style: GoogleFonts.ibmPlexSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface,
-                          letterSpacing: 1.0,
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: scheme.onSurface,
+                          ),
                         ),
                       ),
                       if (isProFeature) ...<Widget>[
                         const SizedBox(width: 8),
                         Container(
-                          color: AppColors.red,
+                          color: scheme.primary,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
+                            horizontal: 6,
                             vertical: 2,
                           ),
                           child: Text(
-                            'PRO',
+                            'Pro',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 8,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.redOnRed,
-                              letterSpacing: 1.2,
+                              color: scheme.onPrimary,
                             ),
                           ),
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     description,
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                    style: textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
-                      height: 1.4,
+                      fontSize: 14,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, size: 20, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right, size: 24, color: scheme.onSurfaceVariant),
           ],
         ),
       ),
     );
   }
 }
-
-// Home hero/tip card removed per scope-reduction request.
 
 class _ThinkerQuoteCard extends StatelessWidget {
   const _ThinkerQuoteCard({required this.quote});
@@ -467,12 +494,15 @@ class _ThinkerQuoteCard extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.rule, width: 1),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outline,
+                    width: 1,
+                  ),
                 ),
                 child: IconCircle(
                   icon: Icons.person_outline,
-                  background: AppColors.paperDark,
-                  iconColor: AppColors.red,
+                  background: Theme.of(context).colorScheme.surfaceContainer,
+                  iconColor: Theme.of(context).colorScheme.primary,
                   size: 40,
                 ),
               ),
@@ -482,21 +512,15 @@ class _ThinkerQuoteCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      quote.author.toUpperCase(),
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                        letterSpacing: 1.0,
-                      ),
+                      quote.author,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${quote.source} · ${quote.year}',
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 10,
-                        color: AppColors.inkLight,
-                      ),
+                      '${quote.source}, ${quote.year}',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(fontSize: 13),
                     ),
                   ],
                 ),
@@ -512,7 +536,11 @@ class _ThinkerQuoteCard extends StatelessWidget {
             style: Theme.of(context).textTheme.displayMedium,
           ),
           const SizedBox(height: 12),
-          Container(width: 28, height: 2, color: AppColors.red),
+          Container(
+            width: 28,
+            height: 2,
+            color: Theme.of(context).colorScheme.primary,
+          ),
         ],
       ),
     );
@@ -537,10 +565,10 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.96);
+    _pageController = PageController();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        Future<void>.delayed(const Duration(seconds: 3), () {
+        Future<void>.delayed(const Duration(seconds: 6), () {
           if (mounted) {
             setState(() {
               _showSwipeHint = false;
@@ -552,6 +580,23 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
   }
 
   @override
+  void didUpdateWidget(_MainQuoteScroller oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The feed can shrink under a page the user is already on — narrowing the
+    // political lens or the interests re-resolves it to fewer quotes. The State
+    // (and its controller) survives that rebuild, so without this the PageView
+    // kept an out-of-range page: an empty viewport and no highlighted dot until
+    // the user scrolled back by hand.
+    if (widget.quotes.length != oldWidget.quotes.length &&
+        _currentPage >= widget.quotes.length) {
+      _currentPage = 0;
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
@@ -559,47 +604,44 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
 
   @override
   Widget build(BuildContext context) {
+    // A single quote never needs the carousel chrome (hint, fixed height,
+    // dots) — render it exactly like the free daily card.
+    if (widget.quotes.length <= 1) {
+      final quote = widget.quotes.first;
+      return QuoteCard(
+        quote: quote,
+        onShare: () => ShareCardRenderer().shareQuote(quote),
+        onTap: () => widget.onQuoteTap(quote),
+        onLongPress: () => widget.onQuoteTap(quote),
+      );
+    }
+
     final media = MediaQuery.sizeOf(context);
-    final pageHeight = (media.height * 0.74).clamp(440.0, 620.0);
+    final pageHeight = (media.height * 0.72).clamp(420.0, 600.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (widget.quotes.length > 1)
-          AnimatedOpacity(
-            opacity: _showSwipeHint ? 1 : 0,
-            duration: const Duration(milliseconds: 350),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 1200),
-                curve: Curves.easeOutCubic,
-                builder: (BuildContext context, double value, Widget? child) {
-                  return Transform.translate(
-                    offset: Offset(value * 8, 0),
-                    child: child,
-                  );
-                },
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.swipe_rounded,
-                      size: 16,
-                      color: AppColors.inkMuted,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: AnimatedOpacity(
+                    opacity: _showSwipeHint ? 1 : 0,
+                    duration: const Duration(milliseconds: 350),
+                    child: Text(
+                      'Wische zur Seite für weitere Zitate',
+                      style: AppTheme.labelSmall,
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Wische nach links/rechts für weitere Zitate',
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.inkMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                Text(
+                  '${_currentPage + 1} von ${widget.quotes.length}',
+                  style: AppTheme.labelSmall,
+                ),
+              ],
             ),
           ),
         SizedBox(
@@ -615,40 +657,15 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
             },
             itemBuilder: (BuildContext context, int index) {
               final quote = widget.quotes[index];
-              return AnimatedBuilder(
-                animation: _pageController,
+              return SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 20),
                 child: QuoteCard(
                   quote: quote,
-                  onShare: () => ShareCardRenderer().shareQuote(quote, context),
+                  onShare: () => ShareCardRenderer().shareQuote(quote),
                   onTap: () => widget.onQuoteTap(quote),
                   onLongPress: () => widget.onQuoteTap(quote),
                 ),
-                builder: (BuildContext context, Widget? child) {
-                  final page =
-                      _pageController.hasClients && _pageController.page != null
-                      ? _pageController.page!
-                      : _currentPage.toDouble();
-                  final distance = (page - index).abs();
-                  final scale = (1.0 - (distance * 0.08)).clamp(0.90, 1.0);
-                  final opacity = (1.0 - (distance * 0.24)).clamp(0.68, 1.0);
-
-                  return Center(
-                    child: Opacity(
-                      opacity: opacity,
-                      child: Transform.scale(
-                        scale: scale,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            padding: const EdgeInsets.only(bottom: 20),
-                            child: child,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
               );
             },
           ),
@@ -666,7 +683,9 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
                   width: active ? 16 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: active ? AppColors.red : AppColors.rule,
+                    color: active
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.outline,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 );
@@ -678,240 +697,36 @@ class _MainQuoteScrollerState extends State<_MainQuoteScroller> {
   }
 }
 
-class _BroadsheetButton extends StatelessWidget {
-  const _BroadsheetButton({required this.onPressed, required this.label});
+const _weekdays = <String>[
+  'Montag',
+  'Dienstag',
+  'Mittwoch',
+  'Donnerstag',
+  'Freitag',
+  'Samstag',
+  'Sonntag',
+];
 
-  final VoidCallback onPressed;
-  final String label;
+const _monthNames = <String>[
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        border: Border.all(color: scheme.outline, width: 1),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurface,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BroadsheetOutlineButton extends StatelessWidget {
-  const _BroadsheetOutlineButton({
-    required this.onPressed,
-    required this.label,
-  });
-
-  final VoidCallback onPressed;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: scheme.outline, width: 1),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.zero,
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.max,
-              children: <Widget>[
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-extension on _HomeScreenState {
-  Future<void> _showQuoteInsightSheet(BuildContext context, Quote quote) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.paper,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppTheme.spacingLarge,
-              AppTheme.spacingBase,
-              AppTheme.spacingLarge,
-              AppTheme.spacingXl,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(width: 44, height: 2, color: AppColors.red),
-                  const SizedBox(height: 14),
-                  Text(
-                    'VOLLTEXT',
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.red,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SelectableText(
-                    quote.textDe,
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 18,
-                      fontStyle: FontStyle.italic,
-                      color: AppColors.ink,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'ERKLÄRUNG',
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.red,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    quote.explanationShort,
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 14,
-                      color: AppColors.ink,
-                      height: 1.65,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'KONTEXT',
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    quote.explanationLong,
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 13,
-                      color: AppColors.ink,
-                      height: 1.65,
-                    ),
-                  ),
-                  if (quote.funFact != null &&
-                      quote.funFact!.trim().isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 14),
-                    Text(
-                      'HINWEIS',
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      quote.funFact!,
-                      style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
-                        color: AppColors.inkLight,
-                        height: 1.6,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 18),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: _BroadsheetOutlineButton(
-                          onPressed: () {
-                            Navigator.of(sheetContext).pop();
-                            ShareCardRenderer().shareQuote(quote, context);
-                          },
-                          label: 'TEILEN',
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _BroadsheetButton(
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          label: 'SCHLIESSEN',
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-String _mastheadSubtitle() {
+/// "Sonntag, 6. Dezember" — the masthead line above the page title.
+String _mastheadDate() {
   final now = DateTime.now();
-  final monthNames = <String>[
-    'Januar',
-    'Februar',
-    'März',
-    'April',
-    'Mai',
-    'Juni',
-    'Juli',
-    'August',
-    'September',
-    'Oktober',
-    'November',
-    'Dezember',
-  ];
-  final issueNumber = now.difference(DateTime(2000, 1, 1)).inDays;
-  return '${now.day}. ${monthNames[now.month - 1]} ${now.year} · Ausgabe $issueNumber';
+  return '${_weekdays[now.weekday - 1]}, ${now.day}. ${_monthNames[now.month - 1]}';
 }
+
+/// Running issue number, one per day since 2000-01-01, like a daily paper.
+int _issueNumber() => DateTime.now().difference(DateTime(2000, 1, 1)).inDays;

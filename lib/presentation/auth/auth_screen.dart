@@ -11,6 +11,7 @@ import '../../core/constants/settings_keys.dart';
 import '../../core/services/supabase_auth_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/app_decorated_scaffold.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key, this.isSignUp = false});
@@ -45,24 +46,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _errorMessage = null;
     });
     final authController = ref.read(authControllerProvider.notifier);
-    final success = widget.isSignUp
-        ? await authController.signUp(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          )
-        : await authController.signIn(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
+
+    final SignUpOutcome outcome;
+    if (widget.isSignUp) {
+      outcome = await authController.signUp(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+    } else {
+      final signedIn = await authController.signIn(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      outcome = signedIn ? SignUpOutcome.signedIn : SignUpOutcome.failed;
+    }
 
     if (!mounted) {
       return;
     }
 
-    if (success) {
-      final currentUser = ref.read(authControllerProvider).valueOrNull;
-
-      if (widget.isSignUp && currentUser == null) {
+    if (outcome != SignUpOutcome.failed) {
+      if (outcome == SignUpOutcome.confirmationRequired) {
         setState(() => _loading = false);
         if (mounted) {
           await showDialog<void>(
@@ -111,8 +115,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         return;
       }
 
-      ref.invalidate(authControllerProvider);
-      await Future.delayed(const Duration(milliseconds: 200));
+      // Kein invalidate/delay mehr: der Auth-Stream hat den Controller-State
+      // bereits gesetzt. Ein Neuaufbau würde ihn nur zurück auf `loading`
+      // werfen und den Auth-Gate kurz ins Leere laufen lassen.
       if (mounted) {
         // Registrierung → immer Onboarding.
         // Login → über den Auth-Gate, der anhand des Profils entscheidet, ob
@@ -246,9 +251,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   );
                 } catch (e) {
                   if (!mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Fehler: $e')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(userFacingErrorMessage(e))),
+                  );
                 }
               },
               child: const Text('Senden'),
@@ -277,7 +282,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 Text(
                   'QUOTIDIAN · KONTO',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: AppColors.red,
                     letterSpacing: 1.2,
@@ -299,7 +304,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       ? 'Erstelle ein Konto, um Inhalte zu speichern und zu synchronisieren.'
                       : 'Melde dich an, um auf dein persönliches Archiv zuzugreifen.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     fontWeight: FontWeight.w400,
                     color: scheme.onSurfaceVariant,
                     height: 1.5,
@@ -334,7 +339,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           _errorMessage!,
                           style: GoogleFonts.ibmPlexSans(
                             color: AppColors.red,
-                            fontSize: 11,
+                            fontSize: 13,
                             height: 1.4,
                           ),
                         ),
@@ -404,13 +409,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: _loading
-                              ? null
-                              : _showResetPasswordDialog,
+                          onPressed: _loading ? null : _showResetPasswordDialog,
                           child: Text(
                             'Passwort vergessen?',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 11,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -458,7 +461,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           child: Text(
                             'ODER',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: scheme.onSurfaceVariant,
                               letterSpacing: 1.2,
@@ -489,7 +492,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         child: Text(
                           'Nach der Registrierung richtest du dein Profil und deine Interessen ein.',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             color: scheme.onSurfaceVariant,
                             height: 1.45,
                           ),
@@ -516,7 +519,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ? 'Bereits ein Konto? Anmelden'
                               : 'Noch kein Konto? Registrieren',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -529,7 +532,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         child: Text(
                           'OHNE LOGIN FORTFAHREN',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppColors.red,
                             letterSpacing: 0.9,
@@ -552,7 +555,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     return Text(
       text,
       style: GoogleFonts.ibmPlexSans(
-        fontSize: 9,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: scheme.onSurfaceVariant,
         letterSpacing: 1.2,

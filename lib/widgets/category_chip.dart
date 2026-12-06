@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 
 class CategoryChip extends StatelessWidget {
@@ -11,15 +10,20 @@ class CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.ink, width: 1),
+        border: Border.all(color: scheme.outline, width: 1),
         borderRadius: BorderRadius.zero,
       ),
       child: GestureDetector(
         onTap: onTap,
-        child: Text(label.toUpperCase(), style: AppTheme.categoryChipLabel),
+        child: Text(
+          label,
+          style: AppTheme.categoryChipLabel.copyWith(color: scheme.onSurface),
+        ),
       ),
     );
   }

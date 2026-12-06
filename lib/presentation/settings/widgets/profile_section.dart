@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -11,8 +12,8 @@ import '../../../domain/providers/repository_providers.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../domain/providers/daily_content_provider.dart';
 import '../../../core/providers/supabase_auth_provider.dart';
-import '../../../core/services/supabase_auth_service.dart';
 import '../../../domain/providers/user_profile_provider.dart';
+import '../../../widgets/political_leaning_parliament_picker.dart';
 
 class ProfileSection extends ConsumerWidget {
   const ProfileSection({super.key});
@@ -34,44 +35,22 @@ class ProfileSection extends ConsumerWidget {
       titleColor: AppColors.red,
       topAccentColor: AppColors.red,
       children: <Widget>[
+        // Konto-Verwaltung läuft ausschließlich über /account. Vorher gab es
+        // hier ein eigenes Auth-Bottom-Sheet ohne Google-Login, ohne
+        // Passwort-Reset und ohne Validierung — zwei Anmeldewege mit
+        // unterschiedlichem Funktionsumfang.
         Consumer(
           builder: (context, ref, _) {
             final authState = ref.watch(authControllerProvider);
             final isAuth = authState.whenData((u) => u != null).value ?? false;
             final email = authState.whenData((u) => u?.email).value;
-            if (isAuth) {
-              return _ProfileRow(
-                label: 'KONTO',
-                value: email ?? 'Angemeldet',
-                onTap: () async {
-                  // Quick sign out confirmation
-                  final doSignOut = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Abmelden?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          child: const Text('Abbrechen'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          child: const Text('Abmelden'),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (doSignOut == true) {
-                    await ref.read(authControllerProvider.notifier).signOut();
-                  }
-                },
-              );
-            }
 
             return _ProfileRow(
               label: 'KONTO',
-              value: 'Nicht angemeldet',
-              onTap: () => _showAuthSheet(context, ref),
+              value: isAuth
+                  ? (email ?? 'Angemeldet')
+                  : 'Nicht angemeldet — tippen zum Anmelden',
+              onTap: () => context.push('/account'),
             );
           },
         ),
@@ -149,125 +128,13 @@ class ProfileSection extends ConsumerWidget {
           child: Text(
             'Profil zurücksetzen',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.red,
             ),
           ),
         ),
       ],
-    );
-  }
-
-  Future<void> _showAuthSheet(BuildContext context, WidgetRef ref) async {
-    final scheme = Theme.of(context).colorScheme;
-    final emailCtrl = TextEditingController();
-    final passCtrl = TextEditingController();
-    var isLogin = true;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: scheme.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      builder: (BuildContext ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setState) {
-            final authState = ref.watch(authControllerProvider);
-            final loading = authState.isLoading;
-            final messenger = ScaffoldMessenger.of(ctx);
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                20,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    isLogin ? 'ANMELDEN' : 'REGISTRIEREN',
-                    style: GoogleFonts.ibmPlexSans(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(hintText: 'E-Mail'),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: passCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(hintText: 'Passwort'),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: loading
-                          ? null
-                          : () async {
-                              final success = isLogin
-                                  ? await ref
-                                        .read(authControllerProvider.notifier)
-                                        .signIn(
-                                          email: emailCtrl.text.trim(),
-                                          password: passCtrl.text.trim(),
-                                        )
-                                  : await ref
-                                        .read(authControllerProvider.notifier)
-                                        .signUp(
-                                          email: emailCtrl.text.trim(),
-                                          password: passCtrl.text.trim(),
-                                        );
-
-                              if (!ctx.mounted) return;
-
-                              if (success) {
-                                Navigator.of(ctx).pop();
-                                return;
-                              }
-
-                              final authError = ref
-                                  .read(authControllerProvider)
-                                  .maybeWhen(
-                                    error: (e, _) => e,
-                                    orElse: () => null,
-                                  );
-                              messenger.showSnackBar(
-                                SnackBar(
-                                  content: Text(authErrorMessage(authError)),
-                                ),
-                              );
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: scheme.onSurface,
-                        foregroundColor: scheme.surface,
-                      ),
-                      child: Text(isLogin ? 'ANMELDEN' : 'REGISTRIEREN'),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => setState(() => isLogin = !isLogin),
-                    child: Text(
-                      isLogin
-                          ? 'Neu hier? Registrieren'
-                          : 'Bereits registriert? Anmelden',
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
   }
 
@@ -297,7 +164,7 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'INTERESSEN BEARBEITEN',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: scheme.primary,
@@ -342,7 +209,7 @@ class ProfileSection extends ConsumerWidget {
                         child: Text(
                           '${selected.length} ausgewählt',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -391,7 +258,7 @@ class ProfileSection extends ConsumerWidget {
                             child: Text(
                               'Keine Treffer.',
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -471,7 +338,7 @@ class ProfileSection extends ConsumerWidget {
                       child: Text(
                         'Mindestens ein Interesse auswählen.',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 10,
+                          fontSize: 12,
                           color: AppColors.red,
                         ),
                       ),
@@ -534,51 +401,64 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'POLITISCHE HALTUNG',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: AppColors.red,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Column(
-                    children: [
-                      for (final leaning in PoliticalLeaning.values)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Material(
-                            color: selected == leaning
-                                ? AppColors.ink.withValues(alpha: 0.1)
-                                : Colors.transparent,
-                            child: InkWell(
-                              onTap: () {
-                                setModalState(() {
-                                  selected = leaning;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: selected == leaning
-                                        ? AppColors.ink
-                                        : AppColors.rule,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Text(
-                                  _leaningLabel(leaning),
-                                  style: GoogleFonts.ibmPlexSans(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                            ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Das Parlament zeigt die Auswahl als Links-Rechts-Spektrum ohne Extremrand. Tippe auf einen Bereich.',
+                    style: GoogleFonts.ibmPlexSans(
+                      fontSize: 13,
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  PoliticalLeaningParliamentPicker(
+                    selected: selected,
+                    onSelect: (leaning) {
+                      setModalState(() {
+                        selected = leaning;
+                      });
+                    },
+                    height: 240,
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: scheme.outline, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'GEWÄHLT',
+                          style: GoogleFonts.ibmPlexSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.red,
+                            letterSpacing: 0.8,
                           ),
                         ),
-                    ],
+                        const SizedBox(height: 6),
+                        Text(
+                          _leaningLabel(selected),
+                          style: GoogleFonts.playfairDisplay(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
@@ -714,7 +594,7 @@ class _ProfileRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: scheme.onSurfaceVariant,
                           height: 1.35,
                         ),
@@ -771,17 +651,17 @@ class _SettingsGroup extends StatelessWidget {
                     Text(
                       title,
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppColors.red,
-                        letterSpacing: 1.4,
+                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -836,7 +716,7 @@ class _DebugPremiumToggle extends StatelessWidget {
                 Text(
                   'Aktiviert Premium-Funktionen lokal (z. B. mehrere Zitate).',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     color: AppColors.inkMuted,
                     height: 1.35,
                   ),
