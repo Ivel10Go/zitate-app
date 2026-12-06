@@ -1,11 +1,17 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/constants/pro_launch_config.dart';
 import '../../core/providers/supabase_auth_provider.dart';
 import '../../data/models/daily_content.dart';
 import '../../data/models/quote.dart';
 import '../services/daily_content_cache.dart';
+import '../../data/models/user_profile.dart';
 import '../services/daily_content_resolver.dart';
 import '../services/personalization_service.dart';
+import '../services/quote_rotation_store.dart';
 import 'app_mode_provider.dart';
 import 'repository_providers.dart';
 import 'user_profile_provider.dart';
@@ -22,11 +28,104 @@ final dailyContentResolverProvider = Provider<DailyContentResolver>((Ref ref) {
   );
 });
 
-/// Removes all cached daily-content entries. Call this when the inputs that
-/// shape the daily selection change — interests, political leaning or the home
-/// content format — so that invalidating [dailyContentProvider] re-resolves
-/// fresh content instead of returning the already cached pick for today.
-Future<void> clearDailyContentCache() => DailyContentCache.clear();
+/// Removes all cached daily-content entries: today's pick (shared with the
+/// home-screen widget via [DailyContentCache]) and the personalized Pro feed.
+/// Call this when the inputs that shape the daily selection change —
+/// interests, political leaning or the home content format — so that
+/// invalidating [dailyContentProvider] re-resolves fresh content instead of
+/// returning the already cached pick for today.
+Future<void> clearDailyContentCache() async {
+  await DailyContentCache.clear();
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs
+        .getKeys()
+        .where((String key) => key.startsWith(_cachedFeedKey))
+        .toList(growable: false);
+    for (final String key in keys) {
+      await prefs.remove(key);
+    }
+  } catch (_) {
+    // Best-effort only.
+  }
+}
+
+/// One store for the whole app: [QuoteRotationStore.record] serializes writes
+/// through its own instance, which only helps if every caller shares it.
+final quoteRotationStoreProvider = Provider<QuoteRotationStore>((Ref ref) {
+  return QuoteRotationStore();
+});
+
+const String _cachedFeedKey = 'cached_daily_feed';
+
+String _todayKey([DateTime? now]) {
+  final today = now ?? DateTime.now();
+  return '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+}
+
+/// Signature of the inputs that shape the personalized feed. Baked into the
+/// per-day cache key so the feed reacts immediately when interests or the
+/// political lens change, but stays stable across rebuilds within a day.
+String _feedSignature(UserProfile profile) {
+  final interests = <String>[...profile.historicalInterests]..sort();
+  return '${profile.politicalLeaning.name}|${interests.join(',')}';
+}
+
+Future<List<Quote>?> _readCachedFeed(String userId, String signature) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final dateKey = _todayKey();
+    final contentKey = '${_cachedFeedKey}_${userId}_$dateKey';
+    final sigKey = '${_cachedFeedKey}_sig_${userId}_$dateKey';
+
+    if (prefs.getString(sigKey) != signature) {
+      return null;
+    }
+    final raw = prefs.getString(contentKey);
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) {
+      return null;
+    }
+    final feed = decoded
+        .whereType<Map<String, dynamic>>()
+        .map(Quote.fromJson)
+        .toList(growable: false);
+    // A truncated or partly malformed write would otherwise survive as a short
+    // (or empty) list, and being non-null it would count as today's feed —
+    // pinning the carousel until midnight. Treat it as a miss and re-resolve.
+    if (feed.isEmpty || feed.length != decoded.length) {
+      return null;
+    }
+    return feed;
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> _cacheFeed(
+  List<Quote> feed,
+  String userId,
+  String signature,
+) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final dateKey = _todayKey();
+    final contentKey = '${_cachedFeedKey}_${userId}_$dateKey';
+    final sigKey = '${_cachedFeedKey}_sig_${userId}_$dateKey';
+
+    await prefs.setString(
+      contentKey,
+      jsonEncode(feed.map((Quote quote) => quote.toJson()).toList()),
+    );
+    await prefs.setString(sigKey, signature);
+  } catch (_) {
+    // Cache is best-effort only.
+  }
+}
+
 
 final dailyContentProvider = FutureProvider<DailyContent>((Ref ref) async {
   // Get current user ID for per-user caching
@@ -87,16 +186,34 @@ final premiumDailyQuotesProvider = FutureProvider<List<Quote>>((Ref ref) async {
   final profile = ref.watch(userProfileProvider);
   final quoteRepository = ref.watch(quoteRepositoryProvider);
   final resolver = ref.watch(dailyContentResolverProvider);
-  final premiumQuoteCount = profile.historicalInterests.length;
+  final currentUserId = ref.watch(currentUserIdProvider) ?? 'anonymous_device';
 
-  if (premiumQuoteCount <= 0) {
-    return <Quote>[];
+  // Stable per user, per day and per preference signature: swiping away and
+  // back returns the same feed, and the rotation history is only advanced once
+  // per day instead of on every rebuild.
+  final signature = _feedSignature(profile);
+  final cached = await _readCachedFeed(currentUserId, signature);
+  if (cached != null) {
+    return cached;
   }
 
-  return resolver.resolvePremiumQuoteFeed(
+  final rotationStore = ref.watch(quoteRotationStoreProvider);
+  final recentIds = await rotationStore.recentIds(currentUserId);
+
+  final feed = await resolver.resolvePremiumQuoteFeed(
     quoteRepository: quoteRepository,
     appMode: appMode,
     profile: profile,
-    count: premiumQuoteCount,
+    count: kDailyFeedQuoteCount,
+    excludeIds: recentIds,
   );
+
+  if (feed.isNotEmpty) {
+    await rotationStore.record(
+      currentUserId,
+      feed.map((Quote quote) => quote.id),
+    );
+    await _cacheFeed(feed, currentUserId, signature);
+  }
+  return feed;
 });

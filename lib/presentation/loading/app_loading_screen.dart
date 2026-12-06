@@ -207,6 +207,7 @@ class AppInlineLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -214,38 +215,38 @@ class AppInlineLoadingState extends StatelessWidget {
           width: 440,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.paper,
-            border: Border.all(color: AppColors.rule, width: 1),
+            color: scheme.surface,
+            border: Border.all(color: scheme.outline, width: 1),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(width: 36, height: 2, color: AppColors.red),
+              Container(width: 36, height: 2, color: scheme.primary),
               const SizedBox(height: 12),
               Text(
                 title,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 12,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.ink,
-                  letterSpacing: 0.9,
+                  color: scheme.onSurface,
+                  letterSpacing: 0,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 subtitle,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
-                  color: AppColors.inkLight,
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
                   height: 1.45,
                 ),
               ),
               const SizedBox(height: 14),
-              const LinearProgressIndicator(
+              LinearProgressIndicator(
                 minHeight: 3,
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.red),
-                backgroundColor: AppColors.rule,
+                valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
+                backgroundColor: scheme.outline,
               ),
             ],
           ),
@@ -271,6 +272,7 @@ class AppInlineErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -278,31 +280,31 @@ class AppInlineErrorState extends StatelessWidget {
           width: 440,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.paper,
-            border: Border.all(color: AppColors.ink, width: 1),
+            color: scheme.surface,
+            border: Border.all(color: scheme.onSurface, width: 1),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(width: 36, height: 2, color: AppColors.red),
+              Container(width: 36, height: 2, color: scheme.primary),
               const SizedBox(height: 10),
               Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.error_outline_rounded,
                     size: 20,
-                    color: AppColors.red,
+                    color: scheme.primary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       title,
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 12,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.ink,
-                        letterSpacing: 0.9,
+                        color: scheme.onSurface,
+                        letterSpacing: 0,
                       ),
                     ),
                   ),
@@ -312,8 +314,8 @@ class AppInlineErrorState extends StatelessWidget {
               Text(
                 message,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
-                  color: AppColors.inkLight,
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
                   height: 1.45,
                 ),
               ),
@@ -416,7 +418,7 @@ class AppFullscreenRecoveryScreen extends StatelessWidget {
                       child: Text(
                         details,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: AppColors.inkLight,
                           height: 1.45,
                         ),

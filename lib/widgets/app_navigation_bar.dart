@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-import '../core/theme/app_theme.dart';
-
+/// Untere Navigationsleiste der drei Haupt-Tabs.
+///
+/// Bewusst kein Material-`NavigationBar`: die App nutzt eckige Formen und
+/// Haarlinien statt Pillen und Schatten. Jeder Eintrag ist trotzdem ein
+/// volles 64dp-Touch-Ziel, gibt haptisches Feedback und meldet sich für
+/// Screenreader als ausgewählter Tab.
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({
     required this.selectedIndex,
@@ -17,84 +23,47 @@ class AppNavigationBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   static const _destinations = <_NavDestination>[
-    _NavDestination(label: 'HEUTE', icon: Icons.today_outlined),
-    _NavDestination(label: 'FAVORITEN', icon: Icons.favorite_outlined),
-    _NavDestination(label: 'EINSTELLUNGEN', icon: Icons.settings_outlined),
+    _NavDestination(
+      label: 'Heute',
+      icon: Icons.wb_sunny_outlined,
+      activeIcon: Icons.wb_sunny,
+    ),
+    _NavDestination(
+      label: 'Favoriten',
+      icon: Icons.favorite_border,
+      activeIcon: Icons.favorite,
+    ),
+    _NavDestination(
+      label: 'Einstellungen',
+      icon: Icons.tune_outlined,
+      activeIcon: Icons.tune,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final labelStyle = AppTheme.labelSmall.copyWith(
-      color: scheme.onSurface,
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.2,
-    );
 
-    return Container(
-      color: scheme.surface,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outline, width: 1)),
+      ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
+        child: SizedBox(
+          height: 64,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: _destinations.asMap().entries.map((entry) {
-              final index = entry.key;
-              final destination = entry.value;
-              final isActive = index == selectedIndex;
-
-              return Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
+            children: <Widget>[
+              for (var index = 0; index < _destinations.length; index++)
+                Expanded(
+                  child: _NavItem(
+                    destination: _destinations[index],
+                    isActive: index == selectedIndex,
                     onTap: () => onDestinationSelected(index),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            destination.icon,
-                            size: 16,
-                            color: isActive
-                                ? scheme.onSurface
-                                : scheme.onSurface.withAlpha(
-                                    (0.6 * 255).round(),
-                                  ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            destination.label,
-                            style: labelStyle.copyWith(
-                              color: isActive
-                                  ? scheme.onSurface
-                                  : scheme.onSurface.withAlpha(
-                                      (0.6 * 255).round(),
-                                    ),
-                            ),
-                          ),
-                          AnimatedOpacity(
-                            duration: const Duration(milliseconds: 180),
-                            curve: Curves.easeOut,
-                            opacity: isActive ? 1 : 0,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Container(
-                                width: 24,
-                                height: 1,
-                                color: scheme.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
-              );
-            }).toList(),
+            ],
           ),
         ),
       ),
@@ -102,8 +71,86 @@ class AppNavigationBar extends StatelessWidget {
   }
 }
 
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.destination,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  final _NavDestination destination;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = isActive
+        ? scheme.onSurface
+        : scheme.onSurface.withValues(alpha: 0.62);
+
+    return Semantics(
+      selected: isActive,
+      button: true,
+      label: destination.label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () {
+          if (!isActive) {
+            HapticFeedback.selectionClick();
+          }
+          onTap();
+        },
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            // Aktiver Tab: rote Linie an der Oberkante, wie ein Lesezeichen.
+            Positioned(
+              top: 0,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                width: isActive ? 32 : 0,
+                height: 2,
+                color: scheme.primary,
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  isActive ? destination.activeIcon : destination.icon,
+                  size: 24,
+                  color: color,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.ibmPlexSans(
+                    fontSize: 12,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _NavDestination {
-  const _NavDestination({required this.label, required this.icon});
+  const _NavDestination({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
+
   final String label;
   final IconData icon;
+  final IconData activeIcon;
 }

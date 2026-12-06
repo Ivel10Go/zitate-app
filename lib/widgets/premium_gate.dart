@@ -81,10 +81,10 @@ class _PremiumTeaserScreen extends StatelessWidget {
                 Text(
                   'ZITATE APP PRO',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.red,
-                    letterSpacing: 1.8,
+                    letterSpacing: 0.8,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -124,10 +124,10 @@ class _PremiumTeaserScreen extends StatelessWidget {
                           'PRO FREISCHALTEN',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.redOnRed,
-                            letterSpacing: 1.5,
+                            letterSpacing: 0.8,
                           ),
                         ),
                       ),

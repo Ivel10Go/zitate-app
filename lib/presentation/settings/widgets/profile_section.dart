@@ -128,7 +128,7 @@ class ProfileSection extends ConsumerWidget {
           child: Text(
             'Profil zurücksetzen',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: AppColors.red,
             ),
@@ -164,7 +164,7 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'INTERESSEN BEARBEITEN',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: scheme.primary,
@@ -209,7 +209,7 @@ class ProfileSection extends ConsumerWidget {
                         child: Text(
                           '${selected.length} ausgewählt',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -258,7 +258,7 @@ class ProfileSection extends ConsumerWidget {
                             child: Text(
                               'Keine Treffer.',
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -338,7 +338,7 @@ class ProfileSection extends ConsumerWidget {
                       child: Text(
                         'Mindestens ein Interesse auswählen.',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 10,
+                          fontSize: 12,
                           color: AppColors.red,
                         ),
                       ),
@@ -401,7 +401,7 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'POLITISCHE HALTUNG',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: AppColors.red,
@@ -411,7 +411,7 @@ class ProfileSection extends ConsumerWidget {
                   Text(
                     'Das Parlament zeigt die Auswahl als Links-Rechts-Spektrum ohne Extremrand. Tippe auf einen Bereich.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       color: scheme.onSurfaceVariant,
                       height: 1.45,
                     ),
@@ -442,10 +442,10 @@ class ProfileSection extends ConsumerWidget {
                         Text(
                           'GEWÄHLT',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: AppColors.red,
-                            letterSpacing: 1.3,
+                            letterSpacing: 0.8,
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -594,7 +594,7 @@ class _ProfileRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: scheme.onSurfaceVariant,
                           height: 1.35,
                         ),
@@ -651,17 +651,17 @@ class _SettingsGroup extends StatelessWidget {
                     Text(
                       title,
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppColors.red,
-                        letterSpacing: 1.4,
+                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -716,7 +716,7 @@ class _DebugPremiumToggle extends StatelessWidget {
                 Text(
                   'Aktiviert Premium-Funktionen lokal (z. B. mehrere Zitate).',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     color: AppColors.inkMuted,
                     height: 1.35,
                   ),

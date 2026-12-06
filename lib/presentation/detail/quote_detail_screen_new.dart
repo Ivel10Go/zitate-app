@@ -19,6 +19,7 @@ import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
 import '../../widgets/category_chip.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class QuoteDetailScreen extends ConsumerStatefulWidget {
   const QuoteDetailScreen({required this.quoteId, super.key});
@@ -87,7 +88,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
                       Text(
                         'ERKLÄRUNG',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
                         ),
@@ -104,7 +105,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
                       Text(
                         'DETAILERLÄUTERUNG',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
                         ),
@@ -129,7 +130,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
   }
 
   Future<void> _shareQuote(Quote quote) async {
-    await ShareCardRenderer().shareQuote(quote, context);
+    await ShareCardRenderer().shareQuote(quote);
   }
 
   @override
@@ -245,7 +246,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
                       Text(
                         '${quoteAuthorLabel(quote).toUpperCase()} · ${quote.year}',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: AppColors.redOnRed,
                           letterSpacing: 1.2,
@@ -255,7 +256,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
                       Text(
                         '${quote.source} · ${quote.chapter}',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 9,
+                          fontSize: 11,
                           color: AppColors.redOnRed.withValues(alpha: 0.8),
                         ),
                       ),
@@ -350,7 +351,7 @@ class _QuoteDetailScreenState extends ConsumerState<QuoteDetailScreen> {
           ),
           error: (error, _) => AppInlineErrorState(
             title: 'Zitat konnte nicht geladen werden',
-            message: 'Fehler: $error',
+            message: userFacingErrorMessage(error),
             onRetry: () => ref.invalidate(quoteByIdProvider(quoteId)),
           ),
         ),
@@ -382,7 +383,7 @@ class _SectionCard extends StatelessWidget {
             Text(
               title,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
                 color: scheme.onSurface,
@@ -392,7 +393,7 @@ class _SectionCard extends StatelessWidget {
             Text(
               body,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 color: scheme.onSurface,
                 height: 1.6,
               ),
@@ -440,7 +441,7 @@ class _DetailEmptyStateCard extends StatelessWidget {
               Text(
                 'Der Eintrag ist nicht verfügbar oder wurde verschoben. Du kannst zur letzten Ansicht zurückgehen.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.45,
                 ),
@@ -488,7 +489,7 @@ class _BroadsheetButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: scheme.surface,
                 letterSpacing: 1.0,
@@ -528,7 +529,7 @@ class _BroadsheetOutlineButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
                 letterSpacing: 1.0,
@@ -577,7 +578,7 @@ class _AudioExplainerSection extends StatelessWidget {
             Text(
               'AUDIO-ERKLÄRUNG',
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
                 color: scheme.onSurface,

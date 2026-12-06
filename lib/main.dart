@@ -13,6 +13,7 @@ import 'core/services/crash_reporting_service.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/loading/app_loading_screen.dart';
 import 'core/services/background_tasks_service.dart';
+import 'core/utils/user_facing_error.dart';
 
 Future<void> main() async {
   runZonedGuarded(
@@ -146,7 +147,7 @@ class _BootstrapGateAppState extends State<_BootstrapGateApp> {
                 title: 'Start fehlgeschlagen',
                 message:
                     'Der Start konnte nicht vollständig abgeschlossen werden.',
-                details: 'Fehler: ${snapshot.error}',
+                details: userFacingErrorMessage(snapshot.error),
                 onRetry: () {
                   debugPrint('[UI] User clicked retry');
                   setState(() {

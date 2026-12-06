@@ -152,7 +152,7 @@ class _AuthChoiceScreenState extends ConsumerState<AuthChoiceScreen>
                               Text(
                                 'Entdecke die Weisheit großer Denker.',
                                 style: GoogleFonts.ibmPlexSans(
-                                  fontSize: 11,
+                                  fontSize: 13,
                                   color: scheme.onSurfaceVariant,
                                   height: 1.5,
                                 ),
@@ -341,7 +341,7 @@ class _AuthChoiceScreenState extends ConsumerState<AuthChoiceScreen>
                               child: Text(
                                 'OHNE LOGIN FORTFAHREN',
                                 style: GoogleFonts.ibmPlexSans(
-                                  fontSize: 11,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.9,
                                 ),
@@ -352,7 +352,7 @@ class _AuthChoiceScreenState extends ConsumerState<AuthChoiceScreen>
                               child: Text(
                                 'Du kannst jederzeit später ein Konto anlegen.',
                                 style: GoogleFonts.ibmPlexSans(
-                                  fontSize: 11,
+                                  fontSize: 13,
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),

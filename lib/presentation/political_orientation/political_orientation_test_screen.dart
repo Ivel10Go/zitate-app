@@ -138,7 +138,7 @@ class _PoliticalOrientationTestScreenState
               Text(
                 'Wische nach rechts für Zustimmung, nach links für Ablehnung.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.4,
                 ),
@@ -219,7 +219,7 @@ class _OrientationIntroCard extends StatelessWidget {
           Text(
             'EINORDNUNG',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.1,
@@ -229,7 +229,7 @@ class _OrientationIntroCard extends StatelessWidget {
           Text(
             'Die Antworten helfen dabei, Inhalte und Empfehlungen besser auf deine Haltung abzustimmen.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: scheme.onSurfaceVariant,
               height: 1.5,
             ),
@@ -287,7 +287,7 @@ class _PromptCard extends StatelessWidget {
           Text(
             'AUSSAGE $index / $total',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.2,
@@ -307,7 +307,7 @@ class _PromptCard extends StatelessWidget {
           Text(
             prompt.subtitle,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: scheme.onSurfaceVariant,
               height: 1.45,
             ),
@@ -366,7 +366,7 @@ class _ActionPill extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: outline ? scheme.onSurface : scheme.surface,
               letterSpacing: 1.0,
@@ -450,7 +450,7 @@ class _ResultCard extends StatelessWidget {
           Text(
             'ERGEBNIS',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.2,
@@ -469,7 +469,7 @@ class _ResultCard extends StatelessWidget {
           Text(
             'Dein Profil wurde gespeichert und kann später im Profil jederzeit angepasst werden.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: scheme.onSurfaceVariant,
               height: 1.45,
             ),
@@ -478,7 +478,7 @@ class _ResultCard extends StatelessWidget {
           Text(
             'Damit sind die Empfehlungen und die persönliche Einordnung vorbereitet.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               color: scheme.onSurfaceVariant,
               height: 1.45,
             ),

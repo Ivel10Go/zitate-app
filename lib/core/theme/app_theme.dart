@@ -97,10 +97,10 @@ abstract final class AppTheme {
       letterSpacing: 0.1,
     );
     _displayMedium = GoogleFonts.playfairDisplay(
-      fontSize: 21,
+      fontSize: 23,
       fontStyle: FontStyle.italic,
       color: AppColors.ink,
-      height: 1.65,
+      height: 1.4,
       letterSpacing: 0.1,
     );
     _displaySmall = GoogleFonts.playfairDisplay(
@@ -109,42 +109,42 @@ abstract final class AppTheme {
       height: 1.5,
     );
     _headlineSmall = GoogleFonts.playfairDisplay(
-      fontSize: 18,
+      fontSize: 20,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
       letterSpacing: -0.5,
     );
     _titleLarge = GoogleFonts.playfairDisplay(
-      fontSize: 16,
+      fontSize: 18,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
     );
     _titleMedium = GoogleFonts.ibmPlexSans(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
       color: AppColors.ink,
     );
     _bodyLarge = GoogleFonts.playfairDisplay(
-      fontSize: 14,
+      fontSize: 16,
       color: AppColors.ink,
       height: 1.65,
     );
     _bodyMedium = GoogleFonts.ibmPlexSans(
-      fontSize: 13,
+      fontSize: 15,
       height: 1.5,
       color: AppColors.inkLight,
     );
     _labelLarge = GoogleFonts.ibmPlexSans(
-      fontSize: 11,
+      fontSize: 13,
       fontWeight: FontWeight.w700,
       color: AppColors.red,
-      letterSpacing: 1.5,
+      letterSpacing: 0.4,
     );
     _labelSmall = GoogleFonts.ibmPlexSans(
-      fontSize: 9,
-      fontWeight: FontWeight.w700,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
       color: AppColors.inkMuted,
-      letterSpacing: 1.8,
+      letterSpacing: 0.3,
     );
     _appBarTitle = GoogleFonts.playfairDisplay(
       fontSize: 20,
@@ -152,25 +152,26 @@ abstract final class AppTheme {
       color: AppColors.ink,
     );
     _elevatedButtonText = GoogleFonts.ibmPlexSans(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.0,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2,
     );
     _outlinedButtonText = GoogleFonts.ibmPlexSans(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.0,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2,
     );
     // Custom widget styles (light)
     _masthead = GoogleFonts.playfairDisplay(
-      fontSize: 32,
+      fontSize: 34,
       fontWeight: FontWeight.w700,
       color: AppColors.ink,
       letterSpacing: -0.5,
     );
     _mastHeadSubtitle = GoogleFonts.ibmPlexSans(
-      fontSize: 10,
-      fontWeight: FontWeight.w600,
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      height: 1.45,
       color: AppColors.inkLight,
     );
     _factBlockKicker = GoogleFonts.ibmPlexSans(
@@ -237,28 +238,28 @@ abstract final class AppTheme {
     );
     // UI Component Styles (light)
     _streakBadgeLabel = GoogleFonts.ibmPlexSans(
-      fontSize: 8,
+      fontSize: 10,
       fontWeight: FontWeight.w700,
       color: AppColors.redOnRed.withValues(alpha: 0.8),
       letterSpacing: 1.4,
     );
     _streakBadgeValue = GoogleFonts.ibmPlexSans(
-      fontSize: 11,
+      fontSize: 13,
       fontWeight: FontWeight.w700,
       color: AppColors.redOnRed,
       letterSpacing: 1.1,
     );
     _categoryChipLabel = GoogleFonts.ibmPlexSans(
-      fontSize: 9,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.2,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.3,
       color: AppColors.ink,
     );
     _quoteCardKicker = GoogleFonts.ibmPlexSans(
-      fontSize: 9,
+      fontSize: 12,
       fontWeight: FontWeight.w700,
       color: AppColors.redOnRed,
-      letterSpacing: 1.8,
+      letterSpacing: 1.1,
     );
 
     // ─── DARK MODE INITIALIZATION ───────────────
@@ -270,10 +271,10 @@ abstract final class AppTheme {
       letterSpacing: 0.1,
     );
     _displayMediumDark = GoogleFonts.playfairDisplay(
-      fontSize: 21,
+      fontSize: 23,
       fontStyle: FontStyle.italic,
       color: AppColors.darkInk,
-      height: 1.65,
+      height: 1.4,
       letterSpacing: 0.1,
     );
     _displaySmallDark = GoogleFonts.playfairDisplay(
@@ -282,42 +283,42 @@ abstract final class AppTheme {
       height: 1.5,
     );
     _headlineSmallDark = GoogleFonts.playfairDisplay(
-      fontSize: 18,
+      fontSize: 20,
       fontWeight: FontWeight.w700,
       color: AppColors.darkInk,
       letterSpacing: -0.5,
     );
     _titleLargeDark = GoogleFonts.playfairDisplay(
-      fontSize: 16,
+      fontSize: 18,
       fontWeight: FontWeight.w700,
       color: AppColors.darkInk,
     );
     _titleMediumDark = GoogleFonts.ibmPlexSans(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
       color: AppColors.darkInk,
     );
     _bodyLargeDark = GoogleFonts.playfairDisplay(
-      fontSize: 14,
+      fontSize: 16,
       color: AppColors.darkInk,
       height: 1.65,
     );
     _bodyMediumDark = GoogleFonts.ibmPlexSans(
-      fontSize: 13,
+      fontSize: 15,
       height: 1.5,
       color: AppColors.darkInkLight,
     );
     _labelLargeDark = GoogleFonts.ibmPlexSans(
-      fontSize: 11,
+      fontSize: 13,
       fontWeight: FontWeight.w700,
-      color: AppColors.red,
-      letterSpacing: 1.5,
+      color: AppColors.redOnDark,
+      letterSpacing: 0.4,
     );
     _labelSmallDark = GoogleFonts.ibmPlexSans(
-      fontSize: 9,
-      fontWeight: FontWeight.w700,
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
       color: AppColors.darkInkLight,
-      letterSpacing: 1.8,
+      letterSpacing: 0.3,
     );
     _appBarTitleDark = GoogleFonts.playfairDisplay(
       fontSize: 20,
@@ -325,14 +326,14 @@ abstract final class AppTheme {
       color: AppColors.darkInk,
     );
     _elevatedButtonTextDark = GoogleFonts.ibmPlexSans(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.0,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2,
     );
     _outlinedButtonTextDark = GoogleFonts.ibmPlexSans(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.0,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.2,
     );
   }
 
@@ -429,7 +430,8 @@ abstract final class AppTheme {
           backgroundColor: AppColors.red,
           foregroundColor: AppColors.redOnRed,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           textStyle: _elevatedButtonText,
         ),
@@ -438,10 +440,67 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.ink,
           side: const BorderSide(color: AppColors.ink, width: 1),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           textStyle: _outlinedButtonText,
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.red,
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          textStyle: _outlinedButtonText,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      listTileTheme: const ListTileThemeData(
+        minVerticalPadding: 12,
+        contentPadding: EdgeInsets.symmetric(horizontal: 20),
+        iconColor: AppColors.ink,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
+        actionTextColor: AppColors.paper,
+        contentTextStyle: GoogleFonts.ibmPlexSans(
+          fontSize: 14,
+          color: AppColors.paper,
+          height: 1.4,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.paper,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: AppColors.rule,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.redOnRed
+              : AppColors.inkLight,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.red
+              : AppColors.rule,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.red,
+        linearTrackColor: AppColors.rule,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -482,7 +541,7 @@ abstract final class AppTheme {
   static ThemeData get dark {
     final colorScheme = const ColorScheme.dark(
       surface: AppColors.darkPaper,
-      primary: AppColors.red,
+      primary: AppColors.redOnDark,
       onPrimary: AppColors.redOnRed,
       secondary: AppColors.darkInk,
       onSecondary: AppColors.darkPaper,
@@ -513,10 +572,11 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.red,
+          backgroundColor: AppColors.redOnDark,
           foregroundColor: AppColors.redOnRed,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           textStyle: _elevatedButtonTextDark,
         ),
@@ -525,10 +585,67 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.darkInk,
           side: const BorderSide(color: AppColors.darkInk, width: 1),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          minimumSize: const Size(64, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
           textStyle: _outlinedButtonTextDark,
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.redOnDark,
+          minimumSize: const Size(48, 48),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          textStyle: _outlinedButtonTextDark,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
+      listTileTheme: const ListTileThemeData(
+        minVerticalPadding: 12,
+        contentPadding: EdgeInsets.symmetric(horizontal: 20),
+        iconColor: AppColors.darkInk,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.darkInk,
+        actionTextColor: AppColors.darkPaper,
+        contentTextStyle: GoogleFonts.ibmPlexSans(
+          fontSize: 14,
+          color: AppColors.darkPaper,
+          height: 1.4,
+        ),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.darkPaperLight,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: AppColors.darkRule,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      dialogTheme: const DialogThemeData(
+        backgroundColor: AppColors.darkPaperLight,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.redOnRed
+              : AppColors.darkInkLight,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.redOnDark
+              : AppColors.darkRule,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.redOnDark,
+        linearTrackColor: AppColors.darkRule,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -553,7 +670,7 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.zero,
-          borderSide: const BorderSide(color: AppColors.red, width: 1),
+          borderSide: const BorderSide(color: AppColors.redOnDark, width: 1),
         ),
       ),
       chipTheme: ChipThemeData(

@@ -66,3 +66,9 @@ graphify-out/
 
 # Claude Code local (per-user) settings
 .claude/settings.local.json
+
+# Lokale Debug-Ausgaben (adb logcat, Build-Logs, Geräte-Screenshots).
+# Logcat-Dumps können Geräte- und Nutzerdaten enthalten — nie committen.
+/*_log.txt
+/logcat_*.txt
+/*.png

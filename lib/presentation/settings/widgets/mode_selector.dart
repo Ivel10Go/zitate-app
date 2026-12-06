@@ -20,10 +20,10 @@ class ModeSelector extends ConsumerWidget {
         Text(
           'TÄGLICHER INHALT',
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 9,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
             color: scheme.primary,
-            letterSpacing: 1.5,
+            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: 12),
@@ -36,7 +36,7 @@ class ModeSelector extends ConsumerWidget {
         Text(
           'Gilt ab der nächsten Ausgabe',
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w400,
             color: scheme.onSurfaceVariant,
             fontStyle: FontStyle.italic,
