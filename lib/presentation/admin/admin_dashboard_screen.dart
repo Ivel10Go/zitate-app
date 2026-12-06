@@ -9,6 +9,7 @@ import '../../domain/providers/app_mode_provider.dart';
 import '../../domain/providers/daily_content_provider.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
@@ -123,7 +124,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               ),
               error: (error, _) => AppInlineErrorState(
                 title: 'Content-Status konnte nicht geladen werden',
-                message: 'Fehler: $error',
+                message: userFacingErrorMessage(error),
                 onRetry: () => ref.invalidate(dailyContentProvider),
               ),
             ),
@@ -175,7 +176,7 @@ class _AdminIntroCard extends StatelessWidget {
           Text(
             'INTERNE STEÜRUNG',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.1,
@@ -185,7 +186,7 @@ class _AdminIntroCard extends StatelessWidget {
           Text(
             'Dieser Bereich zeigt den aktüllen Modus, den heute geladenen Content und Schnellaktionen für Pflege und Kontrolle.',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: AppColors.inkLight,
               height: 1.5,
             ),
@@ -230,7 +231,7 @@ class _Panel extends StatelessWidget {
             Text(
               title,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.2,
                 color: AppColors.red,
@@ -267,7 +268,7 @@ class _ModeButton extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: selected ? AppColors.redOnRed : AppColors.ink,
             ),
@@ -301,7 +302,7 @@ class _ActionButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.paper,
                 letterSpacing: 1,

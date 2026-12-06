@@ -104,7 +104,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     Text(
                       '${_index + 1}/$_pageCount',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                         letterSpacing: 1.0,
@@ -118,7 +118,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 Text(
                   'In wenigen Schritten richtet sich dein Feed auf deine Themen aus.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: scheme.onSurfaceVariant,
                     height: 1.45,
                   ),
@@ -156,10 +156,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     // direkt planen, damit die Auswahl sofort wirksam ist.
                     await NotificationService.instance.requestPermission();
                     final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool(
-                      SettingsKeys.notificationEnabled,
-                      true,
-                    );
+                    await prefs.setBool(SettingsKeys.notificationEnabled, true);
                     await NotificationService.instance
                         .scheduleDailyReminderFromSettings();
                     if (!mounted) {
@@ -262,7 +259,7 @@ class _ActionButton extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: scheme.surface,
               letterSpacing: 1.2,
@@ -295,7 +292,7 @@ class _OutlineActionButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
                 letterSpacing: 1.2,

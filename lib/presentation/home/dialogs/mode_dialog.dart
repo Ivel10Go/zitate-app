@@ -19,7 +19,7 @@ class ModeDialog extends StatelessWidget {
           fontSize: 13,
           fontWeight: FontWeight.w700,
           color: AppColors.red,
-          letterSpacing: 1.5,
+          letterSpacing: 0.8,
         ),
       ),
       content: SizedBox(

@@ -19,6 +19,7 @@ import '../../domain/providers/user_profile_provider.dart';
 import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
 import '../../widgets/app_navigation_bar.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
@@ -55,8 +56,8 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
             const EditorialSectionTitle(
-              label: 'KONTO',
-              title: 'KONTO',
+              label: '',
+              title: 'Konto',
               subtitle: 'Anmeldung, Konto und Datenschutz',
             ),
             Container(height: 1, color: scheme.outline),
@@ -146,10 +147,10 @@ class _AuthCard extends StatelessWidget {
                       Text(
                         'AUTHENTIFIZIERUNG',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: AppColors.red,
-                          letterSpacing: 1.4,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -182,7 +183,7 @@ class _AuthCard extends StatelessWidget {
                     Text(
                       'E-Mail',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: AppColors.inkMuted,
                         letterSpacing: 0.8,
@@ -192,7 +193,7 @@ class _AuthCard extends StatelessWidget {
                     SelectableText(
                       email ?? 'Unbekannt',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: scheme.onSurface,
                       ),
@@ -240,7 +241,7 @@ class _AuthCard extends StatelessWidget {
               Text(
                 'Erstelle ein Konto, um deine Favoriten zu synchronisieren und auf allen Geräten verfügbar zu haben.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.6,
                 ),
@@ -307,10 +308,10 @@ class _ProCard extends ConsumerWidget {
                       Text(
                         'ZITATE APP PRO',
                         style: GoogleFonts.ibmPlexSans(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: AppColors.red,
-                          letterSpacing: 1.4,
+                          letterSpacing: 0.8,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -335,7 +336,7 @@ class _ProCard extends ConsumerWidget {
                   ? 'Dein Upgrade ist freigeschaltet: personalisierter Feed, kompletter Denkeratlas, Quiz ohne Tageslimit und PDF-Export der Favoriten.'
                   : 'Personalisierter Zitate-Feed, kompletter Denkeratlas, Quiz ohne Tageslimit und PDF-Export der Favoriten.',
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 color: scheme.onSurfaceVariant,
                 height: 1.6,
               ),
@@ -400,17 +401,17 @@ class _PrivacyCard extends StatelessWidget {
                     Text(
                       'DATENSCHUTZ',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: AppColors.red,
-                        letterSpacing: 1.4,
+                        letterSpacing: 0.8,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Exportiere oder lösche deine lokalen Nutzerdaten.',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -527,7 +528,7 @@ class _AccountActionButton extends StatelessWidget {
                   label,
                   textAlign: TextAlign.center,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: filled ? scheme.surface : scheme.onSurface,
                     letterSpacing: 1.0,
@@ -566,10 +567,10 @@ class _DebugCard extends StatelessWidget {
             Text(
               'ENTWICKLERWERKZEUGE',
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: AppColors.red,
-                letterSpacing: 1.4,
+                letterSpacing: 0.8,
               ),
             ),
             const SizedBox(height: 14),
@@ -607,7 +608,7 @@ class _DebugCard extends StatelessWidget {
                     );
                   } catch (e) {
                     messenger.showSnackBar(
-                      SnackBar(content: Text('Fehler: $e')),
+                      SnackBar(content: Text(userFacingErrorMessage(e))),
                     );
                   }
                 },

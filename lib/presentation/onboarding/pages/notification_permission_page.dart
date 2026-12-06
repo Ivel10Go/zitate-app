@@ -44,7 +44,7 @@ class NotificationPermissionPage extends StatelessWidget {
                 'Jeden Morgen erscheint ein Satz aus der Tagesausgabe auf deinem Gerät.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.6,
                 ),
@@ -60,7 +60,7 @@ class NotificationPermissionPage extends StatelessWidget {
                 child: Text(
                   'Überspringen',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -92,7 +92,7 @@ class _PrimaryButton extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: scheme.surface,
               letterSpacing: 1.1,

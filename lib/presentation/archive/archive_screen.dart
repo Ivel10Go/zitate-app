@@ -13,6 +13,7 @@ import '../../widgets/app_navigation_bar.dart';
 import '../../widgets/compact_quote_card.dart';
 import '../loading/app_loading_screen.dart';
 import 'widgets/archive_filter_chips.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class ArchiveScreen extends ConsumerStatefulWidget {
   const ArchiveScreen({super.key});
@@ -54,8 +55,8 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         child: Column(
           children: <Widget>[
             EditorialSectionTitle(
-              label: 'ARCHIV',
-              title: 'ARCHIV',
+              label: '',
+              title: 'Archiv',
               subtitle:
                   'Suche, filtere und springe zwischen Themen, Interessen und Geschichte.',
               trailing: archiveAsync.when(
@@ -230,7 +231,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                 ),
                 error: (error, _) => AppInlineErrorState(
                   title: 'Archiv konnte nicht geladen werden',
-                  message: 'Fehler: $error',
+                  message: userFacingErrorMessage(error),
                   onRetry: () => ref.invalidate(archiveProvider),
                 ),
               ),

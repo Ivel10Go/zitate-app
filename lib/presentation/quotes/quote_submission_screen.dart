@@ -11,6 +11,7 @@ import '../../widgets/app_decorated_scaffold.dart';
 import '../../widgets/android_back_guard.dart';
 import '../../data/database/app_database.dart';
 import '../../data/repositories/quote_repository.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class QuoteSubmissionScreen extends StatelessWidget {
   const QuoteSubmissionScreen({super.key});
@@ -79,7 +80,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Fehler beim Prüfen: $e')));
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(e))));
       }
     }
   }
@@ -123,7 +124,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                         Text(
                           '"${quote.textDe}"',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 11,
+                            fontSize: 13,
                             fontStyle: FontStyle.italic,
                             color: AppColors.ink,
                           ),
@@ -132,7 +133,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                         Text(
                           '${quote.source} • ${quote.year}',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: AppColors.inkLight,
                           ),
                         ),
@@ -144,7 +145,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                 Text(
                   'Möchtest du dein Zitat trotzdem einreichen? Es könnte eine neue Variante oder Quelle sein.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: AppColors.inkLight,
                   ),
                 ),
@@ -232,7 +233,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Fehler beim Senden: $e')));
+        ).showSnackBar(SnackBar(content: Text(userFacingErrorMessage(e))));
       }
     } finally {
       if (mounted) {
@@ -295,7 +296,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                   Text(
                     'Teile dein Lieblingszitat',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       color: scheme.onSurfaceVariant,
                       height: 1.5,
                     ),
@@ -393,7 +394,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                   Text(
                     _showAdvanced ? 'Weniger Optionen' : 'Mehr Optionen',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.inkLight,
                     ),
                   ),
@@ -439,7 +440,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                     '⚠ ${_similarQuotes!.length} ähnliche(s) Zitat(e) gefunden. '
                     'Bitte prüfen vor dem Senden.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.red,
                     ),
                   ),
@@ -464,7 +465,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                               'DUPLIKATE PRÜFEN',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onSurface,
                                 letterSpacing: 1.0,
@@ -494,7 +495,7 @@ class _QuoteSubmissionViewState extends ConsumerState<_QuoteSubmissionView> {
                                   : 'ZITAT SENDEN',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.ibmPlexSans(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: scheme.surface,
                                 letterSpacing: 1.0,

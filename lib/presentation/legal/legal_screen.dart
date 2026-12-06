@@ -65,7 +65,7 @@ class LegalScreen extends StatelessWidget {
                     Text(
                       'Datenschutz, Haftung und Urheberhinweise für die Nutzung der App.',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: scheme.onSurfaceVariant,
                         height: 1.5,
                       ),
@@ -115,7 +115,7 @@ class LegalScreen extends StatelessWidget {
                   Text(
                     'Hinweis: Diese Seite ist eine technische Basis und ersetzt keine individuelle Rechtsberatung.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: scheme.onSurfaceVariant,
                       height: 1.5,
                     ),
@@ -152,7 +152,7 @@ class _LegalCard extends StatelessWidget {
           Text(
             title,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.2,
@@ -162,7 +162,7 @@ class _LegalCard extends StatelessWidget {
           Text(
             body,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               color: scheme.onSurface,
               height: 1.6,
             ),

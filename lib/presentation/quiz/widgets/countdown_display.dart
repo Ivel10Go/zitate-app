@@ -29,7 +29,7 @@ class CountdownDisplay extends StatelessWidget {
           Text(
             'ZEIT',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
               color: isUrgent ? AppColors.red : AppColors.inkLight,
