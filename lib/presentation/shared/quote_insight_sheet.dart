@@ -80,7 +80,7 @@ Future<void> showQuoteInsightSheet(BuildContext context, Quote quote) async {
                     child: OutlinedButton.icon(
                       onPressed: () {
                         Navigator.of(sheetContext).pop();
-                        ShareCardRenderer().shareQuote(quote, context);
+                        ShareCardRenderer().shareQuote(quote);
                       },
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
                       label: const Text('Teilen'),

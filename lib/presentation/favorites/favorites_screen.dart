@@ -70,7 +70,7 @@ class FavoritesScreen extends ConsumerWidget {
                         child: QuoteCard(
                           quote: quote,
                           onShare: () =>
-                              ShareCardRenderer().shareQuote(quote, context),
+                              ShareCardRenderer().shareQuote(quote),
                           onTap: () => showQuoteInsightSheet(context, quote),
                           onLongPress: () =>
                               showQuoteInsightSheet(context, quote),
