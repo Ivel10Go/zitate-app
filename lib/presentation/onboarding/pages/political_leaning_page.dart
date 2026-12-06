@@ -33,17 +33,17 @@ class PoliticalLeaningPage extends StatelessWidget {
               Text(
                 'WO STEHST DU POLITISCH?',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: scheme.primary,
-                  letterSpacing: 1.4,
+                  letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Optional. Das Parlament zeigt die Auswahl als Links-Rechts-Spektrum ohne Extremrand.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                   height: 1.45,
                 ),
@@ -73,10 +73,10 @@ class PoliticalLeaningPage extends StatelessWidget {
                           Text(
                             'GEWÄHLT',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: AppColors.red,
-                              letterSpacing: 1.3,
+                              letterSpacing: 0.8,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -100,7 +100,7 @@ class PoliticalLeaningPage extends StatelessWidget {
                 child: Text(
                   'Lieber nicht angeben -> Neutral',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

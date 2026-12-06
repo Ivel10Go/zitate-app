@@ -12,6 +12,7 @@ import '../../widgets/android_back_guard.dart';
 import '../../widgets/app_navigation_bar.dart';
 import '../shared/app_card.dart';
 import '../loading/app_loading_screen.dart';
+import '../../core/utils/user_facing_error.dart';
 
 class ThinkersScreen extends ConsumerWidget {
   const ThinkersScreen({super.key});
@@ -175,7 +176,7 @@ class _TypeTabButton extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 letterSpacing: 1.0,
                 color: active ? AppColors.ink : AppColors.inkMuted,
@@ -252,7 +253,7 @@ class _AuthorList extends ConsumerWidget {
                                 ? 'Philosoph'
                                 : 'Politiker',
                             style: GoogleFonts.ibmPlexSans(
-                              fontSize: 11,
+                              fontSize: 13,
                               color: AppColors.inkMuted,
                               letterSpacing: 0.5,
                             ),
@@ -278,7 +279,7 @@ class _AuthorList extends ConsumerWidget {
       ),
       error: (error, _) => AppInlineErrorState(
         title: 'Denker konnten nicht geladen werden',
-        message: 'Fehler: $error',
+        message: userFacingErrorMessage(error),
         onRetry: () => ref.invalidate(thinkerAuthorsProvider),
       ),
     );
@@ -315,7 +316,7 @@ class _QuoteList extends ConsumerWidget {
                   Text(
                     'ZURÜCK',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: AppColors.ink,
@@ -325,7 +326,7 @@ class _QuoteList extends ConsumerWidget {
                   Text(
                     author.toUpperCase(),
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.0,
                       color: AppColors.inkMuted,
@@ -364,7 +365,7 @@ class _QuoteList extends ConsumerWidget {
             ),
             error: (error, _) => AppInlineErrorState(
               title: 'Zitate konnten nicht geladen werden',
-              message: 'Fehler: $error',
+              message: userFacingErrorMessage(error),
               onRetry: () => ref.invalidate(thinkerQuotesProvider),
             ),
           ),
@@ -414,7 +415,7 @@ class _SearchQuoteList extends ConsumerWidget {
       ),
       error: (error, _) => AppInlineErrorState(
         title: 'Suchergebnisse konnten nicht geladen werden',
-        message: 'Fehler: $error',
+        message: userFacingErrorMessage(error),
         onRetry: () => ref.invalidate(thinkerSearchQuotesProvider),
       ),
     );
@@ -445,16 +446,16 @@ class _ThinkerQuoteCard extends StatelessWidget {
               Text(
                 quote.author.toUpperCase(),
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 9,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.redOnRed,
-                  letterSpacing: 1.8,
+                  letterSpacing: 0.8,
                 ),
               ),
               Text(
                 yearLabel,
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 8,
+                  fontSize: 10,
                   color: AppColors.redOnRed.withValues(alpha: 0.7),
                 ),
               ),
@@ -504,7 +505,7 @@ class _ThinkerQuoteCard extends StatelessWidget {
                     Text(
                       '— ${quote.author}',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: AppColors.inkLight,
                       ),

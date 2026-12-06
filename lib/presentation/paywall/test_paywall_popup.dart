@@ -26,7 +26,7 @@ Future<void> showTestPaywallPopup(
               Text(
                 'TEST PAYWALL',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
                   color: AppColors.red,
@@ -45,7 +45,7 @@ Future<void> showTestPaywallPopup(
               Text(
                 'Dieser Popup ist nur zum Testen. Du kannst Test-Login und Test-Unlock simulieren.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: AppColors.inkLight,
                   height: 1.5,
                 ),
@@ -109,7 +109,7 @@ class _FeatureBullet extends StatelessWidget {
             child: Text(
               text,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 13,
                 color: AppColors.ink,
               ),
             ),

@@ -67,7 +67,7 @@ class ArchiveFilterChips extends ConsumerWidget {
                     Text(
                       'FILTER',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.inkMuted,
                         letterSpacing: 1.2,
@@ -77,7 +77,7 @@ class ArchiveFilterChips extends ConsumerWidget {
                     Text(
                       'Ein Thema und eine politische Orientierung',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: AppColors.inkMuted,
                         height: 1.35,
                       ),
@@ -149,7 +149,7 @@ class ArchiveFilterChips extends ConsumerWidget {
                   child: Text(
                     'Die Auswahl wirkt sofort auf das Archiv.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: AppColors.inkMuted,
                     ),
                   ),
@@ -163,7 +163,7 @@ class ArchiveFilterChips extends ConsumerWidget {
               child: Text(
                 'Noch keine Filter aktiv.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   color: AppColors.inkMuted,
                 ),
               ),
@@ -201,7 +201,7 @@ class _DropdownField extends StatelessWidget {
         Text(
           label,
           style: GoogleFonts.ibmPlexSans(
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: AppColors.inkMuted,
             letterSpacing: 1.1,
@@ -249,7 +249,7 @@ class _DropdownField extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: hasValue ? AppColors.paper : AppColors.inkMuted,
                     ),
@@ -286,7 +286,7 @@ class _MenuRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 11,
+              fontSize: 13,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: AppColors.ink,
             ),
@@ -322,7 +322,7 @@ class _ClearButton extends StatelessWidget {
       label: Text(
         'RESET',
         style: GoogleFonts.ibmPlexSans(
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.0,
         ),
@@ -351,7 +351,7 @@ class _MiniPill extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 8,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
               color: AppColors.paper.withValues(alpha: 0.7),
               letterSpacing: 1.0,
@@ -361,7 +361,7 @@ class _MiniPill extends StatelessWidget {
           Text(
             value,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: AppColors.paper,
             ),

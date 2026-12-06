@@ -44,7 +44,7 @@ class PremiumFeaturesScreen extends StatelessWidget {
                 Text(
                   'Hier sind die Kernfunktionen, die den Launch tragen: lesen, verstehen, teilen und täglich dranbleiben.',
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: scheme.onSurfaceVariant,
                     height: 1.5,
                   ),
@@ -70,7 +70,7 @@ class PremiumFeaturesScreen extends StatelessWidget {
                         child: Text(
                           'Die App ist bereits als täglicher Begleiter nutzbar. Pro soll später die Tiefe erweitern, nicht den Einstieg blockieren.',
                           style: GoogleFonts.ibmPlexSans(
-                            fontSize: 10,
+                            fontSize: 12,
                             color: scheme.onSurfaceVariant,
                             height: 1.45,
                           ),
@@ -190,7 +190,7 @@ class _FeatureCard extends StatelessWidget {
                 child: Text(
                   feature.category,
                   style: GoogleFonts.ibmPlexSans(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: scheme.primary,
                   ),
@@ -219,7 +219,7 @@ class _FeatureCard extends StatelessWidget {
           Text(
             feature.description,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               color: scheme.onSurfaceVariant,
               height: 1.4,
             ),
@@ -228,7 +228,7 @@ class _FeatureCard extends StatelessWidget {
           Text(
             '📍 ${feature.location}',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 9,
+              fontSize: 11,
               fontStyle: FontStyle.italic,
               color: scheme.onSurfaceVariant,
             ),

@@ -39,10 +39,10 @@ class QuizResultScreen extends ConsumerWidget {
             child: Text(
               'ERGEBNIS',
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppColors.redOnRed,
-                letterSpacing: 1.3,
+                letterSpacing: 0.8,
               ),
             ),
           ),
@@ -72,7 +72,7 @@ class QuizResultScreen extends ConsumerWidget {
           Text(
             'AUFLÖSUNG',
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.red,
               letterSpacing: 1.1,
@@ -196,7 +196,7 @@ class _ReviewRow extends StatelessWidget {
                   Text(
                     question.correctOption,
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink,
                     ),
@@ -206,7 +206,7 @@ class _ReviewRow extends StatelessWidget {
                     Text(
                       'Deine Antwort: $wrongPick',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 13,
                         color: AppColors.red,
                       ),
                     ),

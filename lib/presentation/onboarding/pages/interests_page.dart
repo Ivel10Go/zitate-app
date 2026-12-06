@@ -28,17 +28,17 @@ class InterestsPage extends StatelessWidget {
               Text(
                 'WAS INTERESSIERT DICH?',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: scheme.primary,
-                  letterSpacing: 1.4,
+                  letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'Wir passen deinen täglichen Inhalt an.',
                 style: GoogleFonts.ibmPlexSans(
-                  fontSize: 11,
+                  fontSize: 13,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -81,7 +81,7 @@ class InterestsPage extends StatelessWidget {
                                 option.label,
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.ibmPlexSans(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: isSelected
                                       ? scheme.surface
@@ -102,7 +102,7 @@ class InterestsPage extends StatelessWidget {
                   child: Text(
                     'Bitte wähle mindestens ein Thema.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
