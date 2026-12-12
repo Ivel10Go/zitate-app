@@ -140,8 +140,14 @@ abstract final class AppBootstrap {
       debugPrint('[Bootstrap] Initializing fonts...');
       _emitProgress(0.10, 'Schriftarten werden geladen ...');
 
-      // Allow runtime fetching so missing bundled font variants do not crash startup.
-      GoogleFonts.config.allowRuntimeFetching = true;
+      // Nur die mitgelieferten Schriftdateien verwenden. Mit erlaubtem
+      // Nachladen holt google_fonts jede nicht gebündelte Variante von
+      // fonts.gstatic.com und überträgt dabei die IP-Adresse an Google — in
+      // Deutschland abmahnfähig (LG München I, 3 O 17493/20). Jede in der App
+      // verwendete Schnitt-/Stärke-Kombination muss deshalb unter
+      // assets/fonts/ liegen (Playfair: 400/700 je normal+kursiv; IBM Plex
+      // Sans: 400/500/600/700 je normal+kursiv).
+      GoogleFonts.config.allowRuntimeFetching = false;
       AppTheme.initializeTextStyles(); // Preload all text styles
 
       fontStart.stop();

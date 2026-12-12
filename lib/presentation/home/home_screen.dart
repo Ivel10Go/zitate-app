@@ -205,7 +205,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           await supabase.syncUserProfileToCloud(
             userId: userId,
             historicalInterests: userProfile.historicalInterests,
-            politicalLeaning: userProfile.politicalLeaning.name,
             dailyQuoteDate: todayStr,
           );
 
