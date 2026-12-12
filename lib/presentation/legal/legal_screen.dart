@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/android_back_guard.dart';
 import '../../widgets/app_decorated_scaffold.dart';
+import '../../core/constants/legal_urls.dart';
 
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key});
@@ -71,10 +73,28 @@ class LegalScreen extends StatelessWidget {
                   _LegalCard(
                     title: 'DATENSCHUTZ',
                     body:
-                        'Diese App speichert Einstellungen, Favoriten und Fortschritt lokal auf dem Gerät. '
-                        'Wenn du dich anmeldest, können kontobezogene Daten zur Synchronisierung an Supabase übertragen werden. '
-                        'Kontaktangaben im Feedback-Formular sind freiwillig. '
-                        'Absturzdiagnosen werden nur gesendet, wenn du sie in den Einstellungen aktivierst.',
+                        'Ohne Konto bleiben Einstellungen, Favoriten und Fortschritt auf deinem Gerät. '
+                        'Wenn du dich anmeldest, werden deine Favoriten, deine Interessen und – falls angegeben – '
+                        'deine politische Ausrichtung zur Synchronisierung bei Supabase gespeichert. '
+                        'Kontaktangaben bei Zitat-Einreichungen sind freiwillig. '
+                        'Absturzberichte werden nur gesendet, wenn du sie in den Einstellungen aktivierst.',
+                    action: _LegalCardAction(
+                      label: 'Datenschutzerklärung lesen',
+                      onTap: () =>
+                          _openExternal(context, LegalUrls.privacyPolicy),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _LegalCard(
+                    title: 'KONTO LÖSCHEN',
+                    body:
+                        'Du kannst jederzeit verlangen, dass dein Konto mit allen gespeicherten Daten '
+                        'gelöscht wird. Wie das geht und was dabei gelöscht wird, steht auf der Löschseite.',
+                    action: _LegalCardAction(
+                      label: 'Löschseite öffnen',
+                      onTap: () =>
+                          _openExternal(context, LegalUrls.accountDeletion),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   _LegalCard(
@@ -99,7 +119,7 @@ class LegalScreen extends StatelessWidget {
                         'ladungsfähige Anschrift, Kontakt, Register und redaktionelle '
                         'Verantwortung — stehen im Impressum.',
                     action: _LegalCardAction(
-                      label: 'IMPRESSUM ÖFFNEN',
+                      label: 'Impressum öffnen',
                       onTap: () => context.push('/impressum'),
                     ),
                   ),
@@ -193,6 +213,19 @@ class _LegalCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+Future<void> _openExternal(BuildContext context, String url) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final opened = await launchUrl(
+    Uri.parse(url),
+    mode: LaunchMode.externalApplication,
+  );
+  if (!opened) {
+    messenger?.showSnackBar(
+      SnackBar(content: Text('Die Seite ließ sich nicht öffnen: $url')),
     );
   }
 }

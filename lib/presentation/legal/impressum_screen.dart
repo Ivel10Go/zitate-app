@@ -54,7 +54,7 @@ class ImpressumScreen extends StatelessWidget {
                     Text(
                       'Angaben gemäß § 5 DDG und § 18 Abs. 2 MStV.',
                       style: GoogleFonts.ibmPlexSans(
-                        fontSize: 11,
+                        fontSize: 14,
                         color: scheme.onSurfaceVariant,
                         height: 1.5,
                       ),
@@ -99,7 +99,10 @@ class ImpressumScreen extends StatelessWidget {
                   const _ImpressumCard(
                     title: 'REGISTER & UMSATZSTEUER',
                     entries: <_ImpressumEntry>[
-                      _ImpressumEntry('Registereintrag', kLegalProviderRegister),
+                      _ImpressumEntry(
+                        'Registereintrag',
+                        kLegalProviderRegister,
+                      ),
                       _ImpressumEntry(
                         'Umsatzsteuer-ID nach § 27a UStG',
                         kLegalProviderVatId,
@@ -165,7 +168,7 @@ class ImpressumScreen extends StatelessWidget {
                     'App Store müssen alle Felder mit den tatsächlichen Angaben befüllt '
                     'und auf die konkrete Rechtsform geprüft werden.',
                     style: GoogleFonts.ibmPlexSans(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: scheme.onSurfaceVariant,
                       height: 1.5,
                     ),
@@ -203,6 +206,15 @@ class _ImpressumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    // Ein leerer Wert heißt "entfällt" (z. B. kein Registereintrag bei einer
+    // Privatperson) und wird nicht angezeigt. Nur der Platzhalter für noch
+    // nicht eingetragene Pflichtangaben bleibt sichtbar.
+    final entries = this.entries
+        .where((_ImpressumEntry entry) => entry.value.trim().isNotEmpty)
+        .toList(growable: false);
+    if (entries.isEmpty && body == null && this.entries.isNotEmpty) {
+      return const SizedBox.shrink();
+    }
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -216,10 +228,10 @@ class _ImpressumCard extends StatelessWidget {
           Text(
             title,
             style: GoogleFonts.ibmPlexSans(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColors.red,
-              letterSpacing: 1.2,
+              color: scheme.primary,
+              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: 12),
@@ -227,7 +239,7 @@ class _ImpressumCard extends StatelessWidget {
             Text(
               entry.label,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: scheme.onSurfaceVariant,
                 letterSpacing: 0.4,
@@ -237,9 +249,9 @@ class _ImpressumCard extends StatelessWidget {
             Text(
               entry.value,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 12,
+                fontSize: 15,
                 color: entry.value.trim() == kImpressumPlaceholder
-                    ? AppColors.red
+                    ? scheme.primary
                     : scheme.onSurface,
                 height: 1.5,
               ),
@@ -250,7 +262,7 @@ class _ImpressumCard extends StatelessWidget {
             Text(
               body!,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 11,
+                fontSize: 14,
                 color: scheme.onSurface,
                 height: 1.6,
               ),
@@ -260,7 +272,7 @@ class _ImpressumCard extends StatelessWidget {
             Text(
               footnote!,
               style: GoogleFonts.ibmPlexSans(
-                fontSize: 10,
+                fontSize: 12,
                 color: scheme.onSurfaceVariant,
                 height: 1.5,
               ),
@@ -288,7 +300,7 @@ class _ImpressumWarning extends StatelessWidget {
         'die rot markierten Felder in lib/core/constants/impressum_config.dart oder '
         'per --dart-define gesetzt werden.',
         style: GoogleFonts.ibmPlexSans(
-          fontSize: 11,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: AppColors.red,
           height: 1.5,
