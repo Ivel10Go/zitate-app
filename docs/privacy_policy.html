@@ -1,33 +1,91 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Datenschutzerklärung — Marx Zitatatlas</title>
-  <style>body{font-family:Segoe UI,Roboto,Arial;margin:24px;line-height:1.5;color:#111}h1{font-size:1.6rem}h2{margin-top:1.2rem}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Datenschutzerklärung – Quotidian</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Datenschutzerklärung</h1>
-  <p>Letzte Änderung: 12. Mai 2026</p>
-  <p>Diese App sammelt nur die minimal notwendigen Daten, um Funktionen wie Synchronisation und Kaufverwaltung bereitzustellen. Siehe die folgenden Punkte:</p>
-  <h2>Welche Daten wir verarbeiten</h2>
-  <ul>
-    <li>Benutzerkonto: E-Mail (bei Anmeldung über Supabase OAuth), optionaler Anzeigename.</li>
-    <li>Favoriten/Sync: Zitate, Favoritenlisten und Einstellungen werden verschlüsselt in der Cloud gespeichert.</li>
-    <li>Abrechnung: Kauf-Transaktionen werden über Google Play / RevenueCat verarbeitet; wir speichern keine Zahlungsdaten selbst.</li>
-    <li>Fehlerberichte: optional und nur nach ausdrücklicher Zustimmung.</li>
-  </ul>
-  <h2>Warum wir Daten verarbeiten</h2>
-  <p>Zur Bereitstellung von Synchronisierung, Wiederherstellung, Premium‑Abonnements und Support.</p>
-  <h2>Weitergabe von Daten</h2>
-  <p>Wir geben keine persönlichen Daten an Dritte weiter, außer an Dienstleister erforderlich für Auth/Speicherung (Supabase) und Zahlungsabwicklung (Google Play / RevenueCat).</p>
-  <h2>Konto löschen / Daten löschen</h2>
-  <p>Wenn du die Löschung deines Kontos und der zugehörigen Daten anfordern möchtest, nutze diese Seite:</p>
-  <p><a href="konto-loeschen.html">konto-loeschen.html</a></p>
-  <p>Dort stehen die Schritte zur Anforderung der Löschung, die betroffenen Datenarten und Hinweise zu Daten, die aus rechtlichen Gründen vorübergehend aufbewahrt werden müssen.</p>
-  <h2>Kontakt / Support</h2>
-  <p>Bei Fragen schreibe an: <a href="mailto:levi.neisius@yahoo.com">levi.neisius@yahoo.com</a></p>
-  <h2>Hosting</h2>
-  <p>Diese Datenschutzerklärung wird auf Github Pages gehostet.</p>
+<div class="wrap">
+<header class="mast"><a href="index.html">Quotidian</a><nav><a href="privacy_policy.html" aria-current="page">Datenschutz</a><a href="konto-loeschen.html">Konto löschen</a><a href="impressum.html">Impressum</a></nav></header>
+<main>
+<div class="todo-block"><strong>Entwurf – nicht veröffentlichungsreif.</strong> Gelb markierte Stellen müssen vor dem Launch ausgefüllt werden.</div>
+<p class="kicker">Rechtliches</p>
+<h1>Datenschutzerklärung</h1>
+<p class="stand">Quotidian für Android und iOS · Stand: Dezember 2026</p>
+
+<h2>1. Kurz gesagt</h2>
+<ul>
+<li>Quotidian funktioniert ohne Konto. Dann bleiben alle deine Daten auf deinem Gerät.</li>
+<li>Mit Konto speichern wir deine Favoriten und dein Profil bei unserem Datenbank-Anbieter Supabase auf Servern in Frankfurt am Main.</li>
+<li>Absturzberichte senden wir nur, wenn du sie einschaltest.</li>
+<li>Keine Werbung, kein Tracking, keine Analyse deines Nutzungsverhaltens, kein Verkauf von Daten.</li>
+</ul>
+
+<h2>2. Verantwortlicher</h2>
+<address><span class="todo">[NAME DES ANBIETERS]</span><br><span class="todo">[ANSCHRIFT: STRASSE, PLZ, ORT]</span><br>E-Mail: <span class="todo">[E-MAIL-ADRESSE]</span></address>
+<p>Ein Datenschutzbeauftragter ist nicht bestellt, weil dafür keine gesetzliche Pflicht besteht.</p>
+
+<h2>3. Daten auf deinem Gerät</h2>
+<p>Folgende Daten speichert die App ausschließlich lokal, solange du kein Konto nutzt:</p>
+<ul>
+<li>Favoriten, gelesene Zitate, Quiz-Ergebnisse und der Verlauf, welche Zitate du zuletzt gesehen hast (damit sich nichts wiederholt)</li>
+<li>Deine Angaben aus dem Onboarding: Interessen, Anzeigename und – freiwillig – deine politische Ausrichtung, mit der die Zitatauswahl gewichtet wird</li>
+<li>Einstellungen wie Design, Uhrzeit der Erinnerung und Widget-Optionen</li>
+</ul>
+<p>Die tägliche Erinnerung wird vom Betriebssystem lokal ausgelöst, ohne Server. Für das Vorlesen nutzt die App die Sprachausgabe deines Geräts. Schriften sind in der App enthalten und werden nicht von Google nachgeladen. Diese Daten verlassen dein Gerät nicht und wir haben keinen Zugriff darauf.</p>
+
+<h2>4. Nutzerkonto (freiwillig)</h2>
+<p>Wenn du ein Konto anlegst, verarbeiten wir:</p>
+<table>
+<tr><th>Daten</th><th>Zweck</th></tr>
+<tr><td>E-Mail-Adresse und Passwort (nur verschlüsselt gespeichert) bzw. bei Anmeldung mit Google: Name, E-Mail-Adresse und Google-Kennung</td><td>Anmeldung</td></tr>
+<tr><td>Anzeigename, Interessen, Onboarding-Status, Datum des Tageszitats, Zeitpunkt der letzten Synchronisation</td><td>Profil geräteübergreifend wiederherstellen</td></tr>
+<tr><td>Favoriten</td><td>Favoriten zwischen Geräten abgleichen</td></tr>
+</table>
+<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des von dir gewünschten Kontos).</p>
+
+<h3>Politische Ausrichtung</h3>
+<p>Deine politische Ausrichtung ist eine Angabe zur politischen Meinung und damit eine besondere Kategorie personenbezogener Daten (Art. 9 DSGVO). Sie bleibt deshalb immer auf deinem Gerät und wird auch mit Konto nicht an uns oder Supabase übertragen. Die Angabe ist freiwillig; ohne sie funktioniert die App vollständig. Du kannst sie in den Einstellungen jederzeit ändern oder auf „neutral“ zurücksetzen.</p>
+
+<h3>Anbieter und Speicherort</h3>
+<p>Konto und Profil werden bei <strong>Supabase Pte. Ltd.</strong>, 65 Chulia Street #38-02/03, OCBC Centre, Singapur 049513, als Auftragsverarbeiter gespeichert, auf Servern in der Region Frankfurt am Main (AWS eu-central-1). Mit Supabase besteht ein Auftragsverarbeitungsvertrag nach Art. 28 DSGVO. Soweit Supabase für Betrieb und Support auf Daten aus Ländern außerhalb der EU zugreift, ist das durch EU-Standardvertragsklauseln abgesichert (Art. 46 Abs. 2 lit. c DSGVO).</p>
+<p class="todo-block">Vor dem Launch prüfen: Den Auftragsverarbeitungsvertrag (DPA) im Supabase-Dashboard unter „Organization → Legal Documents“ abschließen und die dort genannte Anschrift von Supabase oben eintragen.</p>
+<p>Für die Anmeldung mit Google gelten zusätzlich die Datenschutzhinweise von Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland.</p>
+
+<h3>Speicherdauer</h3>
+<p>Bis du dein Konto löschen lässt. Wie das geht, steht auf der Seite <a href="konto-loeschen.html">Konto und Daten löschen</a>.</p>
+
+<h2>5. Zitatvorschläge und Feedback</h2>
+<p>Wenn du über die App ein Zitat vorschlägst, eine Korrektur meldest oder Feedback sendest, speichern wir: deinen Text (Zitat, Autor, Quelle, Anmerkung), freiwillig eine Kontaktangabe, bei angemeldeten Nutzern Konto-Kennung und E-Mail-Adresse, außerdem Plattform, App-Version und Spracheinstellung, damit wir Fehlerberichte zuordnen können. Gespeichert wird ebenfalls bei Supabase in Frankfurt.</p>
+<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, die Zitatsammlung richtig und vollständig zu halten. <strong>Speicherdauer:</strong> Personenbezogene Angaben löschen wir, sobald die Einreichung bearbeitet ist, spätestens nach 12 Monaten. Übernommene Zitate bleiben ohne Personenbezug Teil der Sammlung.</p>
+
+<h2>6. Absturzberichte (nur mit Einwilligung)</h2>
+<p>Standardmäßig ausgeschaltet. Wenn du sie in den Einstellungen einschaltest, sendet die App bei einem Absturz einen Bericht an <strong>Firebase Crashlytics</strong> (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Der Bericht enthält den technischen Fehlerverlauf, Gerätemodell, Betriebssystem- und App-Version, Zeitpunkt sowie eine zufällige Installationskennung – keinen Namen, keine E-Mail-Adresse, keine Inhalte deiner Favoriten.</p>
+<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG (Einwilligung). Du kannst sie jederzeit in den Einstellungen widerrufen. <strong>Speicherdauer:</strong> 90 Tage. <strong>Drittland:</strong> Google LLC kann in den USA auf die Daten zugreifen; Google ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss, Art. 45 DSGVO).</p>
+
+<h2>7. Teilen und App-Stores</h2>
+<p>Wenn du ein Zitat teilst, öffnet die App das Teilen-Menü deines Geräts; was mit dem geteilten Text passiert, bestimmt die App, die du auswählst. Beim Herunterladen der App verarbeiten Google (Play Store) bzw. Apple (App Store) Daten in eigener Verantwortung.</p>
+
+<h2>8. Berechtigungen</h2>
+<ul>
+<li><strong>Benachrichtigungen:</strong> für die tägliche Erinnerung. Abschaltbar in den Einstellungen der App oder des Geräts.</li>
+<li><strong>Internet:</strong> nur für Konto, Synchronisation, Einreichungen und – falls eingeschaltet – Absturzberichte.</li>
+</ul>
+
+<h2>9. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3). Einen Datenauszug kannst du in der App unter <strong>Konto → Datenauszug exportieren</strong> selbst erstellen. Für alles andere genügt eine E-Mail an <span class="todo">[E-MAIL-ADRESSE]</span>.</p>
+<p>Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), zum Beispiel bei der Behörde deines Wohnorts oder der für uns zuständigen: <span class="todo">[ZUSTÄNDIGE LANDESDATENSCHUTZBEHÖRDE]</span>.</p>
+
+<h2>10. Keine automatisierten Entscheidungen</h2>
+<p>Die App gewichtet die Zitatauswahl nach deinen Interessen. Das geschieht auf deinem Gerät und hat keine rechtliche oder ähnlich erhebliche Wirkung (Art. 22 DSGVO).</p>
+
+<h2>11. Änderungen</h2>
+<p>Wenn sich die App ändert, passen wir diese Erklärung an. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+</main>
+<footer><a href="index.html">Start</a><a href="privacy_policy.html">Datenschutz</a><a href="konto-loeschen.html">Konto löschen</a><a href="impressum.html">Impressum</a><br>Diese Seiten laden keine externen Schriften und setzen keine Cookies.</footer>
+</div>
 </body>
 </html>

@@ -78,7 +78,7 @@ class PoliticalLeaningParliamentPicker extends StatelessWidget {
                     _labelFor(selected),
                     style: GoogleFonts.playfairDisplay(
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.ink,
                     ),
                   ),

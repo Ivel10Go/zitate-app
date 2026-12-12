@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
+import '../constants/pro_launch_config.dart';
 import '../constants/purchase_keys.dart';
 
 class OfferingsFetchResult {
@@ -110,6 +111,13 @@ class PurchasesService {
   /// (`--dart-define=REVENUECAT_API_KEY=...`). Falls back to the app's
   /// public Android SDK key (publishable, safe to embed in the binary).
   Future<void> initFromEnvironment({bool debugLogs = false}) {
+    // Solange Pro nicht angeboten wird, bleibt die SDK aus: Sie würde sonst
+    // bei jedem Start eine anonyme Nutzer-ID und Gerätedaten an RevenueCat
+    // senden, ohne dass es dafür einen Zweck gibt (Datenminimierung,
+    // Art. 5 Abs. 1 lit. c DSGVO).
+    if (!kProLaunchEnabled) {
+      return Future<void>.value();
+    }
     const apiKey = String.fromEnvironment(
       'REVENUECAT_API_KEY',
       defaultValue: 'goog_DIuFsiykgmyWanTtkwNpkdEaRTV',
@@ -124,6 +132,9 @@ class PurchasesService {
   /// für die gesamte Sitzung uninitialisiert — und jeder zahlende Nutzer galt
   /// als Gratisnutzer, bis er die App neu startete.
   Future<bool> ensureInitialized({bool debugLogs = false}) async {
+    if (!kProLaunchEnabled) {
+      return false;
+    }
     if (_ready) {
       return true;
     }
@@ -250,6 +261,9 @@ class PurchasesService {
 
   /// Associate an app user id with RevenueCat (login). Safe to call repeatedly.
   Future<void> logIn(String appUserId) async {
+    if (!kProLaunchEnabled) {
+      return;
+    }
     if (!await ensureInitialized()) {
       throw StateError('Purchases SDK ist nicht initialisiert');
     }

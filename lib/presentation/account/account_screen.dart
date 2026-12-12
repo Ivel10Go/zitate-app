@@ -450,9 +450,9 @@ class _PrivacyCard extends StatelessWidget {
             Text(
               'Damit werden Favoriten, Einstellungen und lokal gespeicherte '
               'Inhalte auf diesem Gerät entfernt und du wirst abgemeldet. '
-              'Dein Konto selbst bleibt bestehen — die vollständige Löschung '
-              'des Kontos kannst du über die Kontaktangaben unter '
-              '„Rechtliches" anfordern.',
+              'Dein Konto selbst bleibt bestehen. Wie du die vollständige '
+              'Löschung deines Kontos beantragst, steht unter „Rechtliches" '
+              '→ „Konto löschen".',
               style: GoogleFonts.ibmPlexSans(
                 fontSize: 10.5,
                 color: scheme.onSurfaceVariant,
@@ -718,7 +718,7 @@ Future<void> _confirmDeletePersonalData(
     );
   } catch (e) {
     messenger.showSnackBar(
-      SnackBar(content: Text('Löschen fehlgeschlagen: $e')),
+      SnackBar(content: Text(userFacingErrorMessage(e))),
     );
   }
 }
