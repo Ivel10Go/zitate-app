@@ -74,8 +74,9 @@ class LegalScreen extends StatelessWidget {
                     title: 'DATENSCHUTZ',
                     body:
                         'Ohne Konto bleiben Einstellungen, Favoriten und Fortschritt auf deinem Gerät. '
-                        'Wenn du dich anmeldest, werden deine Favoriten, deine Interessen und – falls angegeben – '
-                        'deine politische Ausrichtung zur Synchronisierung bei Supabase gespeichert. '
+                        'Wenn du dich anmeldest, werden deine Favoriten und deine Interessen zur '
+                        'Synchronisierung bei Supabase gespeichert. Deine politische Ausrichtung '
+                        'bleibt immer nur auf deinem Gerät. '
                         'Kontaktangaben bei Zitat-Einreichungen sind freiwillig. '
                         'Absturzberichte werden nur gesendet, wenn du sie in den Einstellungen aktivierst.',
                     action: _LegalCardAction(

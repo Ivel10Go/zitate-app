@@ -126,14 +126,10 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
         final historicalInterests = _parseHistoricalInterests(
           cloudProfile['historical_interests'],
         );
-        final politicalLeaning = _parsePoliticalLeaning(
-          cloudProfile['political_leaning'] as String?,
-        );
-
         final next = state.copyWith(
           displayName: displayName,
           historicalInterests: historicalInterests,
-          politicalLeaning: politicalLeaning,
+          // politicalLeaning bleibt lokal (Art. 9 DSGVO), nie aus der Cloud.
           onboardingCompleted:
               cloudProfile['onboarding_completed'] as bool? ??
               state.onboardingCompleted,
@@ -155,25 +151,11 @@ class UserProfileNotifier extends StateNotifier<UserProfile> {
         userId: userId,
         displayName: state.displayName.isEmpty ? null : state.displayName,
         historicalInterests: state.historicalInterests,
-        politicalLeaning: state.politicalLeaning.name,
         onboardingCompleted: state.onboardingCompleted,
       );
     } catch (e) {
       // Log aber nicht fehlschlagen - Cloud-Sync ist nicht kritisch
       debugPrint('Error syncing profile to cloud: $e');
-    }
-  }
-
-  /// Parse political leaning from string
-  static PoliticalLeaning _parsePoliticalLeaning(String? value) {
-    if (value == null) return PoliticalLeaning.neutral;
-    try {
-      return PoliticalLeaning.values.firstWhere(
-        (e) => e.name == value,
-        orElse: () => PoliticalLeaning.neutral,
-      );
-    } catch (_) {
-      return PoliticalLeaning.neutral;
     }
   }
 

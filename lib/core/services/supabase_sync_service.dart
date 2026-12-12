@@ -93,10 +93,14 @@ class SupabaseSyncService {
         );
   }
 
-  /// Lade UserProfile (Interessen + politische Neigung) aus Cloud
+  /// Lade UserProfile (Interessen) aus Cloud
+  ///
+  /// Die politische Ausrichtung wird bewusst NICHT geladen: Sie ist eine
+  /// besondere Kategorie personenbezogener Daten (Art. 9 DSGVO) und bleibt
+  /// ausschließlich auf dem Gerät.
+  ///
   /// Gibt eine Map zurück mit den Schlüsseln:
   /// - 'historical_interests' (Liste von Strings)
-  /// - 'political_leaning' (String)
   /// - 'onboarding_completed' (bool)
   /// oder `null`, wenn der Benutzer nicht existiert
   Future<Map<String, dynamic>?> fetchUserProfileFromCloud(String userId) async {
@@ -104,7 +108,7 @@ class SupabaseSyncService {
       final response = await _client
           .from('profiles')
           .select(
-            'display_name, historical_interests, political_leaning, daily_quote_date, onboarding_completed',
+            'display_name, historical_interests, daily_quote_date, onboarding_completed',
           )
           .eq('id', userId)
           .single();
@@ -114,8 +118,6 @@ class SupabaseSyncService {
         'historical_interests': List<String>.from(
           (response['historical_interests'] as List<dynamic>?) ?? [],
         ),
-        'political_leaning':
-            response['political_leaning'] as String? ?? 'neutral',
         'daily_quote_date': response['daily_quote_date'] as String?,
         'onboarding_completed':
             response['onboarding_completed'] as bool? ?? true,
@@ -131,12 +133,15 @@ class SupabaseSyncService {
     }
   }
 
-  /// Speichere UserProfile (Interessen + politische Neigung) zur Cloud
+  /// Speichere UserProfile (Interessen) zur Cloud
+  ///
+  /// Die politische Ausrichtung wird nicht übertragen. `political_leaning`
+  /// wird bei jedem Sync auf `null` gesetzt, damit Werte aus älteren
+  /// App-Versionen aus dem Konto verschwinden.
   Future<void> syncUserProfileToCloud({
     required String userId,
     String? displayName,
     required List<String> historicalInterests,
-    required String politicalLeaning,
     String? dailyQuoteDate,
     bool? onboardingCompleted,
   }) async {
@@ -145,7 +150,7 @@ class SupabaseSyncService {
         'id': userId,
         if (displayName != null) 'display_name': displayName,
         'historical_interests': historicalInterests,
-        'political_leaning': politicalLeaning,
+        'political_leaning': null,
         'daily_quote_date': dailyQuoteDate,
         if (onboardingCompleted != null)
           'onboarding_completed': onboardingCompleted,
